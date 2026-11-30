@@ -160,7 +160,8 @@ def parse_markdown_to_html(generated_md, fallback_title, images, source="CARISSU
 
     def make_ad_block():
         return f"""
-        <div class="ad-in-article" style="margin: 24px 0 28px 0;">
+        <div class="ad-in-article" style="margin: 28px 0; padding: 12px 14px 16px; background: #EDEAE1; border: 1px solid rgba(17,17,17,0.18); text-align: center;">
+            <span class="ad-label" style="display:block; font-size:10px; font-weight:800; letter-spacing:0.16em; color:#55534E; margin-bottom:10px; padding-bottom:6px; border-bottom:1px dotted rgba(17,17,17,0.18);">ADVERTISEMENT</span>
             <ins class="adsbygoogle"
                  style="display:block; text-align:center;"
                  data-ad-layout="in-article"
@@ -193,7 +194,7 @@ def parse_markdown_to_html(generated_md, fallback_title, images, source="CARISSU
     total_p_count = sum(1 for b_type, _ in body_blocks if b_type == "p")
     p_counter = 0
     ad_counter = 0
-    max_in_article_ads = 3
+    max_in_article_ads = 2
 
     # 세 템포(3문단)마다 [추가 이미지 + 설명·출처 캡션] + 그 바로 아래 [중간광고] 세트 배치
     for b_type, b_text in body_blocks:
@@ -344,8 +345,8 @@ def build_index_page(posts, index_tpl):
         return "/assets/logo.png"
 
     top_hero = posts[0]
-    sub_heroes = posts[1:4]
-    remaining_posts = posts[4:]
+    sub_heroes = posts[1:5]
+    remaining_posts = posts[5:]
 
     top_hero_html = f"""
     <a href="/posts/{top_hero['id']}.html" class="hero-split">
@@ -355,7 +356,7 @@ def build_index_page(posts, index_tpl):
         <div class="hero-split-body">
             <div class="hero-kicker">
                 <span class="badge-red">{top_hero.get('category', '국내 이슈')}</span>
-                <span class="top-story-tag">TOP STORY</span>
+                <span class="top-story-tag">EXCLUSIVE &middot; TOP STORY</span>
             </div>
             <h1>{top_hero['title']}</h1>
             <p>{top_hero.get('subtitle', '')}</p>
@@ -371,9 +372,11 @@ def build_index_page(posts, index_tpl):
             <div class="sub-card-img">
                 <img src="{get_thumb(sh)}" alt="{escape(sh['title'])}" referrerpolicy="no-referrer" loading="lazy">
             </div>
-            <div><span class="badge-red">{sh.get('category', '글로벌 뉴스')}</span></div>
-            <h3>{sh['title']}</h3>
-            <span class="meta-info">{sh.get('date', '')}</span>
+            <div class="sub-card-body">
+                <span class="badge-red">{sh.get('category', '글로벌 뉴스')}</span>
+                <h3>{sh['title']}</h3>
+                <span class="meta-info">{sh.get('date', '')}</span>
+            </div>
         </a>
         """
 
@@ -517,6 +520,7 @@ def scan_existing_posts(exclude_ids):
 
                 article_el = h_soup.find("article", class_="post-content") or h_soup.find("article")
                 cleaned_body_parts = []
+                in_article_ad_count = 0
                 if article_el:
                     for child in article_el.children:
                         tag_name = getattr(child, "name", None)
@@ -535,7 +539,20 @@ def scan_existing_posts(exclude_ids):
                         elif tag_name in ["div", "figure"] and "content-img" in child.get("class", []):
                             cleaned_body_parts.append(str(child))
                         elif tag_name == "div" and "ad-in-article" in child.get("class", []):
-                            cleaned_body_parts.append(str(child))
+                            if in_article_ad_count < 2:
+                                in_article_ad_count += 1
+                                cleaned_body_parts.append(f"""
+        <div class="ad-in-article" style="margin: 28px 0; padding: 12px 14px 16px; background: #EDEAE1; border: 1px solid rgba(17,17,17,0.18); text-align: center;">
+            <span class="ad-label" style="display:block; font-size:10px; font-weight:800; letter-spacing:0.16em; color:#55534E; margin-bottom:10px; padding-bottom:6px; border-bottom:1px dotted rgba(17,17,17,0.18);">ADVERTISEMENT</span>
+            <ins class="adsbygoogle"
+                 style="display:block; text-align:center;"
+                 data-ad-layout="in-article"
+                 data-ad-format="fluid"
+                 data-ad-client="{config.ADSENSE_CLIENT}"
+                 data-ad-slot="{config.AD_SLOTS['in_article']}"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({{}});</script>
+        </div>
+        """)
 
                 existing_posts.append({
                     "id": pid,
