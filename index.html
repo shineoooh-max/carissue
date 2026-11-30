@@ -3,392 +3,248 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CARISSUE - 글로벌 & 국내 자동차 전문 매거진</title>
-    <meta name="description" content="신차 출시, 스파이샷, 업계 동향 및 시승기 등 가장 빠르고 정확한 프리미엄 자동차 뉴스 포털">
-    <link rel="icon" href="/assets/favicon.ico" type="image/x-icon">
+    <title>CARISSUE VS ARENA - 자동차 라이벌 투표 아레나 &amp; 데일리 오토 뉴스</title>
+    <meta name="description" content="BMW 5시리즈 vs 벤츠 E클래스, 쏘렌토 vs 싼타페 등 영원한 자동차 라이벌 VS 투표 아레나와 최신 국내·글로벌 자동차 뉴스">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="/assets/favicon.ico" type="image/x-icon">
     <link rel="canonical" href="https://carissue.koo1000.com/">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+    <link rel="stylesheet" href="/assets/style.css?v=3">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4793184080983542" crossorigin="anonymous"></script>
-    <style>
-        :root {
-            --bg-dark: #111215;
-            --bg-charcoal: #1c1e24;
-            --accent-red: #e11d48;
-            --accent-gold: #d97706;
-            --text-main: #18181b;
-            --text-sub: #52525b;
-            --border: #e4e4e7;
-            --bg-page: #ffffff;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
-            color: var(--text-main);
-            background: var(--bg-page);
-            line-height: 1.6;
-            letter-spacing: -0.02em;
-        }
-        a { color: inherit; text-decoration: none; }
-        img { max-width: 100%; height: auto; display: block; }
-
-        /* 다크 매거진 헤더 */
-        .site-header {
-            background: var(--bg-dark);
-            border-bottom: 2px solid var(--accent-red);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-        .header-inner {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 8px 20px;
-            min-height: 60px;
-        }
-        .logo img {
-            height: 44px;
-            width: auto;
-            object-fit: contain;
-        }
-        @media (max-width: 600px) {
-            .logo img { height: 36px; }
-        }
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .logo-text {
-            font-size: 24px;
-            font-weight: 900;
-            letter-spacing: 0.04em;
-            color: #ffffff;
-        }
-        .logo-text span {
-            color: var(--accent-red);
-        }
-        .main-nav {
-            display: flex;
-            align-items: center;
-            gap: 24px;
-        }
-        .nav-item {
-            color: #e4e4e7;
-            font-size: 15px;
-            font-weight: 700;
-            transition: color 0.2s;
-        }
-        .nav-item:hover, .nav-item.active {
-            color: #ffffff;
-            border-bottom: 2px solid var(--accent-gold);
-            padding-bottom: 4px;
-        }
-
-        /* 메인 컨테이너 */
-        .main-container {
-            max-width: 1200px;
-            margin: 32px auto;
-            padding: 0 20px;
-        }
-
-        /* 상단 60:40 스플릿 탑 히어로 (Motor1 스타일) */
-        .hero-split {
-            display: grid;
-            grid-template-columns: 6fr 4fr;
-            gap: 32px;
-            align-items: center;
-            padding-bottom: 32px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 32px;
-        }
-        @media (max-width: 860px) {
-            .hero-split { grid-template-columns: 1fr; gap: 18px; }
-        }
-        .hero-split-img {
-            border-radius: 8px;
-            overflow: hidden;
-            aspect-ratio: 16 / 9;
-            background: #18181b;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-        }
-        .hero-split-img img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.3s ease;
-        }
-        .hero-split:hover .hero-split-img img {
-            transform: scale(1.02);
-        }
-        .hero-split-body {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .hero-kicker {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-        .badge-red {
-            background: var(--accent-red);
-            color: #fff;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 3px 9px;
-            border-radius: 3px;
-        }
-        .top-story-tag {
-            color: var(--accent-gold);
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-        }
-        .hero-split-body h1 {
-            font-size: 28px;
-            font-weight: 800;
-            line-height: 1.32;
-            color: var(--text-main);
-            margin-bottom: 14px;
-            word-break: keep-all;
-        }
-        .hero-split:hover .hero-split-body h1 {
-            color: var(--accent-red);
-        }
-        .hero-split-body p {
-            font-size: 15px;
-            color: var(--text-sub);
-            line-height: 1.6;
-            margin-bottom: 16px;
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        .meta-info {
-            font-size: 13px;
-            color: #71717a;
-            font-weight: 500;
-        }
-
-        /* 중단 3열 서브 히어로 카드 */
-        .sub-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-            margin-bottom: 40px;
-        }
-        @media (max-width: 800px) {
-            .sub-grid { grid-template-columns: 1fr; }
-        }
-        .sub-card {
-            display: flex;
-            flex-direction: column;
-        }
-        .sub-card-img {
-            border-radius: 6px;
-            overflow: hidden;
-            aspect-ratio: 16 / 10;
-            background: #f4f4f5;
-            margin-bottom: 12px;
-        }
-        .sub-card-img img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.3s ease;
-        }
-        .sub-card:hover .sub-card-img img {
-            transform: scale(1.03);
-        }
-        .sub-card h3 {
-            font-size: 17px;
-            font-weight: 700;
-            line-height: 1.42;
-            color: var(--text-main);
-            margin: 6px 0 8px;
-            word-break: keep-all;
-        }
-        .sub-card:hover h3 {
-            color: var(--accent-red);
-        }
-
-        /* 중간 배너 광고 */
-        .mid-ad-box {
-            margin: 36px 0;
-            padding: 20px 0;
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-            text-align: center;
-        }
-
-        /* 하단 최신 스토리 섹션 (좌측 리스트 + 우측 300x600 사이드바) */
-        .section-heading {
-            font-size: 18px;
-            font-weight: 900;
-            letter-spacing: 0.03em;
-            color: var(--text-main);
-            margin-bottom: 18px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid var(--bg-dark);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .section-heading::before {
-            content: "";
-            display: inline-block;
-            width: 4px;
-            height: 18px;
-            background: var(--accent-red);
-        }
-        .feed-layout {
-            display: grid;
-            grid-template-columns: 1fr 300px;
-            gap: 40px;
-        }
-        @media (max-width: 920px) {
-            .feed-layout { grid-template-columns: 1fr; }
-            .side-column { display: none; }
-        }
-        .feed-item {
-            display: grid;
-            grid-template-columns: 240px 1fr;
-            gap: 22px;
-            padding: 20px 0;
-            border-bottom: 1px solid var(--border);
-            align-items: center;
-        }
-        @media (max-width: 600px) {
-            .feed-item { grid-template-columns: 120px 1fr; gap: 14px; }
-        }
-        .feed-thumb {
-            border-radius: 6px;
-            overflow: hidden;
-            aspect-ratio: 16 / 10;
-            background: #f4f4f5;
-        }
-        .feed-thumb img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .feed-content h4 {
-            font-size: 18px;
-            font-weight: 700;
-            line-height: 1.4;
-            color: var(--text-main);
-            margin: 6px 0 8px;
-            word-break: keep-all;
-        }
-        .feed-item:hover .feed-content h4 {
-            color: var(--accent-red);
-        }
-        .feed-desc {
-            font-size: 14px;
-            color: var(--text-sub);
-            line-height: 1.55;
-            margin-bottom: 8px;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        .sidebar-sticky {
-            position: sticky;
-            top: 84px;
-            width: 300px;
-            height: 600px;
-        }
-
-        /* 다크 푸터 */
-        .site-footer {
-            background: var(--bg-dark);
-            color: #a1a1aa;
-            padding: 40px 20px;
-            margin-top: 70px;
-            text-align: center;
-            border-top: 3px solid var(--accent-gold);
-        }
-        .footer-inner { max-width: 1200px; margin: 0 auto; }
-        .footer-links { font-size: 14px; margin-bottom: 14px; }
-        .footer-links a { color: #e4e4e7; margin: 0 8px; }
-        .footer-links a:hover { color: var(--accent-gold); }
-        .copyright { font-size: 13px; color: #71717a; }
-    </style>
 </head>
 <body>
     <header class="site-header">
-    <div class="header-inner" style="padding: 4px 20px; min-height: 62px;">
-        <a href="/" class="logo" style="display: flex; align-items: center;">
-            <img src="/assets/logo.png?v=3" alt="CARISSUE" style="height: 52px; width: auto; object-fit: contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-            <div class="logo-text" style="display: none;">CAR<span>ISSUE</span></div>
-        </a>
-        <nav class="main-nav">
-            <a href="/" class="nav-item">최신뉴스</a>
-            <a href="/about.html" class="nav-item">소개</a>
+    <div class="masthead-wrap">
+        <div class="masthead-top-bar">
+            <span>VOL. 2026 &middot; SEOUL, KOREA</span>
+            <span class="masthead-edition-tag">AUTOMOTIVE RIVAL VS ARENA</span>
+            <span id="mastheadDate">2026 EDITION</span>
+        </div>
+        <div class="masthead-brand">
+            <a href="/" class="masthead-logo" aria-label="CARISSUE VS ARENA 홈">
+                <img src="/assets/logo.svg?v=1" alt="CARISSUE VS ARENA" class="masthead-logo-svg">
+            </a>
+            <div class="masthead-subbar">
+                <span class="dot">&#9733;</span>
+                <span>SPECIAL AUTOMOTIVE EDITION</span>
+                <span class="dot">&#9733;</span>
+            </div>
+        </div>
+        <nav class="masthead-nav" aria-label="카테고리 메뉴">
+            <a href="/#today-big-match" class="nav-item">오늘의 빅매치</a>
+            <a href="/#rival-arena" class="nav-item">역대급 라이벌전</a>
+            <a href="/#daily-auto-news" class="nav-item">DAILY AUTO NEWS</a>
+            <a href="/about.html" class="nav-item">편집국 소개</a>
         </nav>
     </div>
+    <script>
+        (function() {
+            var el = document.getElementById('mastheadDate');
+            if (!el) return;
+            var d = new Date();
+            var days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+            var y = d.getFullYear();
+            var m = String(d.getMonth() + 1).padStart(2, '0');
+            var day = String(d.getDate()).padStart(2, '0');
+            el.textContent = y + '.' + m + '.' + day + ' (' + days[d.getDay()] + ')';
+        })();
+    </script>
 </header>
 
 
-    <div class="main-container">
-        <!-- 상단 60:40 스플릿 메인 기사 -->
-        
-    <a href="/posts/post_1796033214_2.html" class="hero-split">
-        <div class="hero-split-img">
-            <img src="https://cdn.motor1.com/images/mgl/L3xBz3/s3/tesla-canada.jpg" alt="테슬라, 캐나다 중국산 전기차 수입 쿼터 90% 독식" referrerpolicy="no-referrer">
-        </div>
-        <div class="hero-split-body">
-            <div class="hero-kicker">
-                <span class="badge-red">글로벌 뉴스</span>
-                <span class="top-story-tag">TOP STORY</span>
+    <main class="main-container">
+        <!-- 1. 최상단 히어로: 오늘의 빅매치 VS 배틀 카드 -->
+        <section id="today-big-match" class="arena-hero" data-match-id="bigmatch_5series_vs_eclass" data-init-a="54" data-init-b="46" aria-label="오늘의 빅매치">
+            <div class="arena-hero-top">
+                <div class="arena-kicker-group">
+                    <span class="arena-badge-live">TODAY'S BIG MATCH</span>
+                    <span class="arena-hero-subtitle">영원한 비즈니스 세단 라이벌</span>
+                </div>
+                <span class="arena-total-votes" data-role="total">실시간 투표 집계 중</span>
             </div>
-            <h1>테슬라, 캐나다 중국산 전기차 수입 쿼터 90% 독식</h1>
-            <p>쿼터제 시행 이후 캐나다로 들어온 중국산 전기차 대부분을 테슬라가 차지한 것으로 나타났습니다.</p>
-            <span class="meta-info">2026-11-30 19:06 &bull; CARISSUE 편집국</span>
-        </div>
-    </a>
-    
 
-        <!-- 중단 3열 주요 기사 -->
-        <div class="sub-grid">
-            
-        <a href="/posts/post_1796033200_1.html" class="sub-card">
-            <div class="sub-card-img">
-                <img src="https://cdn.motor1.com/images/mgl/3W4L7Y/s3/2025-volkswagen-jetta.jpg" alt="폭스바겐의 미국 대개편, 제타는 살아남을까" referrerpolicy="no-referrer" loading="lazy">
-            </div>
-            <div><span class="badge-red">글로벌 뉴스</span></div>
-            <h3>폭스바겐의 미국 대개편, 제타는 살아남을까</h3>
-            <span class="meta-info">2026-11-30 19:06</span>
-        </a>
-        
-        <a href="/posts/post_1796033183_0.html" class="sub-card">
-            <div class="sub-card-img">
-                <img src="https://www.carscoops.com/img/gallery/toyota-teases-range-extended-highlander-packed-with-chinese-tech/l-intro-1796031903.jpg" alt="토요타, 화웨이·CATL 품은 첫 EREV &#x27;하이랜더 9X&#x27; 티저 공개" referrerpolicy="no-referrer" loading="lazy">
-            </div>
-            <div><span class="badge-red">글로벌 뉴스</span></div>
-            <h3>토요타, 화웨이·CATL 품은 첫 EREV '하이랜더 9X' 티저 공개</h3>
-            <span class="meta-info">2026-11-30 19:06</span>
-        </a>
-        
-        <a href="/posts/post_1795995215_2.html" class="sub-card">
-            <div class="sub-card-img">
-                <img src="https://cdn.carguy.kr/news/photo/202611/62460_88251_3252.jpg" alt="현대차, 차세대 소형 전기 SUV ‘머큐리 콘셉트’ 공개" referrerpolicy="no-referrer" loading="lazy">
-            </div>
-            <div><span class="badge-red">국내 이슈</span></div>
-            <h3>현대차, 차세대 소형 전기 SUV ‘머큐리 콘셉트’ 공개</h3>
-            <span class="meta-info">2026-11-30 08:33</span>
-        </a>
-        
-        </div>
+            <h1 class="arena-hero-title">
+                BMW 5시리즈 <span class="vs-accent">VS</span> 벤츠 E클래스
+            </h1>
 
-        <!-- 중단 디스플레이 광고 -->
+            <div class="vs-battle-split">
+                <div class="vs-center-emblem" aria-hidden="true">VS</div>
+
+                <button type="button" class="vs-contender" data-choice="a">
+                    <span class="vs-stamp-mark">MY PICK!</span>
+                    <div>
+                        <span class="vs-side-tag">CORNER A &middot; SPORTY DRIVING</span>
+                        <div class="vs-contender-name">BMW 5시리즈</div>
+                        <div class="vs-contender-tagline">"운전의 재미와 날카로운 핸들링"</div>
+                        <ul class="vs-spec-list">
+                            <li><strong>핵심 강점:</strong> 탄탄한 하체 세팅 &amp; 민첩한 코너링</li>
+                            <li><strong>실내 감성:</strong> 커브드 디스플레이 &amp; 인터랙션 바</li>
+                            <li><strong>추천 오너:</strong> 직접 운전하는 오너 드리븐 성향</li>
+                        </ul>
+                    </div>
+                    <span class="vs-vote-cta">BMW 5시리즈에 투표하기</span>
+                </button>
+
+                <button type="button" class="vs-contender" data-choice="b">
+                    <span class="vs-stamp-mark">MY PICK!</span>
+                    <div>
+                        <span class="vs-side-tag">CORNER B &middot; CLASSIC LUXURY</span>
+                        <div class="vs-contender-name">벤츠 E클래스</div>
+                        <div class="vs-contender-tagline">"압도적 하차감과 고급스러운 승차감"</div>
+                        <ul class="vs-spec-list">
+                            <li><strong>핵심 강점:</strong> 부드러운 승차감 &amp; 정숙한 실내 공간</li>
+                            <li><strong>실내 감성:</strong> MBUX 슈퍼스크린 &amp; 클래식 럭셔리</li>
+                            <li><strong>추천 오너:</strong> 품격 있는 패밀리·비즈니스 세단 선호</li>
+                        </ul>
+                    </div>
+                    <span class="vs-vote-cta">벤츠 E클래스에 투표하기</span>
+                </button>
+            </div>
+
+            <div class="vs-gauge-section">
+                <div class="vs-gauge-labels">
+                    <span class="vs-gauge-left-label" data-role="label-a">BMW 5시리즈 54%</span>
+                    <span class="vs-gauge-right-label" data-role="label-b">벤츠 E클래스 46%</span>
+                </div>
+                <div class="vs-gauge-track">
+                    <div class="vs-gauge-fill-a" data-role="bar-a"></div>
+                    <div class="vs-gauge-fill-b" data-role="bar-b"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 역대급 라이벌 투표전 (4개 매치업 그리드) -->
+        <section id="rival-arena" class="rival-section" aria-label="역대급 라이벌 투표전">
+            <div class="section-heading">
+                <span>역대급 라이벌 투표전</span>
+                <span class="section-heading-sub">HEAD-TO-HEAD BATTLES</span>
+            </div>
+
+            <div class="rival-grid">
+                <!-- 매치업 1 -->
+                <article class="rival-card" data-match-id="rival_sorento_vs_santafe" data-init-a="61" data-init-b="39">
+                    <div class="rival-card-head">
+                        <span class="rival-cat">국산 패밀리 SUV 대전</span>
+                        <span class="rival-votes-count" data-role="total">100표</span>
+                    </div>
+                    <h2 class="rival-title">쏘렌토 하이브리드 vs 싼타페 하이브리드</h2>
+                    <div class="rival-btn-row">
+                        <button type="button" class="rival-vote-btn" data-choice="a">
+                            <span class="rival-car-name">쏘렌토 하이브리드</span>
+                            <span class="rival-car-sub">완성형 디자인 &middot; 무난한 국밥</span>
+                        </button>
+                        <button type="button" class="rival-vote-btn" data-choice="b">
+                            <span class="rival-car-name">싼타페 하이브리드</span>
+                            <span class="rival-car-sub">압도적 공간 &middot; 차박 최적화</span>
+                        </button>
+                    </div>
+                    <div class="rival-gauge-wrap">
+                        <div class="rival-gauge-track">
+                            <div class="rival-gauge-a" data-role="bar-a"></div>
+                            <div class="rival-gauge-b" data-role="bar-b"></div>
+                        </div>
+                        <div class="rival-gauge-stats">
+                            <span class="rival-stat-a" data-role="label-a">쏘렌토 61%</span>
+                            <span class="rival-stat-b" data-role="label-b">싼타페 39%</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 매치업 2 -->
+                <article class="rival-card" data-match-id="rival_grandeur_vs_k8" data-init-a="57" data-init-b="43">
+                    <div class="rival-card-head">
+                        <span class="rival-cat">국산 준대형 세단 대전</span>
+                        <span class="rival-votes-count" data-role="total">100표</span>
+                    </div>
+                    <h2 class="rival-title">그랜저 vs K8</h2>
+                    <div class="rival-btn-row">
+                        <button type="button" class="rival-vote-btn" data-choice="a">
+                            <span class="rival-car-name">현대 그랜저</span>
+                            <span class="rival-car-sub">성공의 상징 &middot; 중후한 존재감</span>
+                        </button>
+                        <button type="button" class="rival-vote-btn" data-choice="b">
+                            <span class="rival-car-name">기아 K8</span>
+                            <span class="rival-car-sub">세련된 패스트백 &middot; 젊은 감각</span>
+                        </button>
+                    </div>
+                    <div class="rival-gauge-wrap">
+                        <div class="rival-gauge-track">
+                            <div class="rival-gauge-a" data-role="bar-a"></div>
+                            <div class="rival-gauge-b" data-role="bar-b"></div>
+                        </div>
+                        <div class="rival-gauge-stats">
+                            <span class="rival-stat-a" data-role="label-a">그랜저 57%</span>
+                            <span class="rival-stat-b" data-role="label-b">K8 43%</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 매치업 3 -->
+                <article class="rival-card" data-match-id="rival_gv70_vs_glc" data-init-a="52" data-init-b="48">
+                    <div class="rival-card-head">
+                        <span class="rival-cat">프리미엄 중형 SUV 대전</span>
+                        <span class="rival-votes-count" data-role="total">100표</span>
+                    </div>
+                    <h2 class="rival-title">제네시스 GV70 vs 벤츠 GLC</h2>
+                    <div class="rival-btn-row">
+                        <button type="button" class="rival-vote-btn" data-choice="a">
+                            <span class="rival-car-name">제네시스 GV70</span>
+                            <span class="rival-car-sub">풀옵션 가성비 &middot; 국내 AS 최강</span>
+                        </button>
+                        <button type="button" class="rival-vote-btn" data-choice="b">
+                            <span class="rival-car-name">벤츠 GLC</span>
+                            <span class="rival-car-sub">삼각별 프리미엄 &middot; 수입 SUV 정석</span>
+                        </button>
+                    </div>
+                    <div class="rival-gauge-wrap">
+                        <div class="rival-gauge-track">
+                            <div class="rival-gauge-a" data-role="bar-a"></div>
+                            <div class="rival-gauge-b" data-role="bar-b"></div>
+                        </div>
+                        <div class="rival-gauge-stats">
+                            <span class="rival-stat-a" data-role="label-a">GV70 52%</span>
+                            <span class="rival-stat-b" data-role="label-b">GLC 48%</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 매치업 4 -->
+                <article class="rival-card" data-match-id="rival_ioniq5_vs_modely" data-init-a="45" data-init-b="55">
+                    <div class="rival-card-head">
+                        <span class="rival-cat">전기 SUV 패권 대전</span>
+                        <span class="rival-votes-count" data-role="total">100표</span>
+                    </div>
+                    <h2 class="rival-title">아이오닉5 vs 모델Y</h2>
+                    <div class="rival-btn-row">
+                        <button type="button" class="rival-vote-btn" data-choice="a">
+                            <span class="rival-car-name">현대 아이오닉5</span>
+                            <span class="rival-car-sub">800V 초급속 &middot; 편안한 승차감</span>
+                        </button>
+                        <button type="button" class="rival-vote-btn" data-choice="b">
+                            <span class="rival-car-name">테슬라 모델Y</span>
+                            <span class="rival-car-sub">슈퍼차저 &middot; 압도적 소프트웨어</span>
+                        </button>
+                    </div>
+                    <div class="rival-gauge-wrap">
+                        <div class="rival-gauge-track">
+                            <div class="rival-gauge-a" data-role="bar-a"></div>
+                            <div class="rival-gauge-b" data-role="bar-b"></div>
+                        </div>
+                        <div class="rival-gauge-stats">
+                            <span class="rival-stat-a" data-role="label-a">아이오닉5 45%</span>
+                            <span class="rival-stat-b" data-role="label-b">모델Y 55%</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 중단 신문 지면 광고 -->
         <div class="mid-ad-box">
+            <span class="ad-label">ADVERTISEMENT</span>
             <ins class="adsbygoogle"
                  style="display:block"
                  data-ad-client="ca-pub-4793184080983542"
@@ -398,11 +254,115 @@
             <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
         </div>
 
-        <!-- 하단 최신 스토리 피드 -->
-        <div class="feed-layout">
-            <div class="feed-column">
-                <div class="section-heading">LATEST STORIES</div>
-                
+        <!-- 3. 하단 DAILY AUTO NEWS (SEO 유입용 신문 칼럼 서브 피드) -->
+        <section id="daily-auto-news" class="daily-news-section" aria-label="DAILY AUTO NEWS">
+            <div class="section-heading">
+                <span>DAILY AUTO NEWS</span>
+                <span class="section-heading-sub">NEWSPAPER DISPATCH</span>
+            </div>
+
+            <div class="front-page-grid">
+                <div class="lead-story-col">
+                    
+    <a href="/posts/post_1796082601_2.html" class="hero-split">
+        <div class="hero-split-img">
+            <img src="https://cdn.carguy.kr/news/photo/202611/62470_88299_418.jpg" alt="4억 원대 중국산 초호화 전기 세단, 양왕 알티오르 베일 벗다" referrerpolicy="no-referrer">
+        </div>
+        <div class="hero-split-body">
+            <div class="hero-kicker">
+                <span class="badge-red">국내 이슈</span>
+                <span class="top-story-tag">EXCLUSIVE &middot; TOP STORY</span>
+            </div>
+            <h1>4억 원대 중국산 초호화 전기 세단, 양왕 알티오르 베일 벗다</h1>
+            <p>2026 광저우모터쇼서 한정판 ‘산허딩윈’과 503km/h 슈퍼카 ‘U9 익스트림’ 동반 출격</p>
+            <span class="meta-info">2026-12-01 08:50 &bull; CARISSUE 편집국</span>
+        </div>
+    </a>
+    
+                </div>
+                <div class="breaking-col">
+                    <div class="breaking-col-header">
+                        <span class="breaking-col-title">최신 속보</span>
+                        <span class="breaking-col-tag">BREAKING</span>
+                    </div>
+                    <div class="breaking-list">
+                        
+        <a href="/posts/post_1796082550_1.html" class="sub-card">
+            <div class="sub-card-img">
+                <img src="https://cdn.motorgraph.com/news/photo/202611/45033_215682_444.jpg" alt="에스컬레이드 품격 계승한 전기 SUV, 캐딜락 비스틱 국내 출시" referrerpolicy="no-referrer" loading="lazy">
+            </div>
+            <div class="sub-card-body">
+                <span class="badge-red">국내 이슈</span>
+                <h3>에스컬레이드 품격 계승한 전기 SUV, 캐딜락 비스틱 국내 출시</h3>
+                <span class="meta-info">2026-12-01 08:49</span>
+            </div>
+        </a>
+        
+        <a href="/posts/post_1796082487_0.html" class="sub-card">
+            <div class="sub-card-img">
+                <img src="https://cdn.autoherald.co.kr/news/photo/202612/62341_120632_2245.jpg" alt="거친 야성에 더한 도심의 민첩함, 2027년형 이네오스 그레나디어 출시" referrerpolicy="no-referrer" loading="lazy">
+            </div>
+            <div class="sub-card-body">
+                <span class="badge-red">국내 이슈</span>
+                <h3>거친 야성에 더한 도심의 민첩함, 2027년형 이네오스 그레나디어 출시</h3>
+                <span class="meta-info">2026-12-01 08:48</span>
+            </div>
+        </a>
+        
+        <a href="/posts/post_1796033214_2.html" class="sub-card">
+            <div class="sub-card-img">
+                <img src="https://cdn.motor1.com/images/mgl/L3xBz3/s3/tesla-canada.jpg" alt="테슬라, 캐나다 중국산 전기차 수입 쿼터 90% 독식" referrerpolicy="no-referrer" loading="lazy">
+            </div>
+            <div class="sub-card-body">
+                <span class="badge-red">글로벌 뉴스</span>
+                <h3>테슬라, 캐나다 중국산 전기차 수입 쿼터 90% 독식</h3>
+                <span class="meta-info">2026-11-30 19:06</span>
+            </div>
+        </a>
+        
+        <a href="/posts/post_1796033200_1.html" class="sub-card">
+            <div class="sub-card-img">
+                <img src="https://cdn.motor1.com/images/mgl/3W4L7Y/s3/2025-volkswagen-jetta.jpg" alt="폭스바겐의 미국 대개편, 제타는 살아남을까" referrerpolicy="no-referrer" loading="lazy">
+            </div>
+            <div class="sub-card-body">
+                <span class="badge-red">글로벌 뉴스</span>
+                <h3>폭스바겐의 미국 대개편, 제타는 살아남을까</h3>
+                <span class="meta-info">2026-11-30 19:06</span>
+            </div>
+        </a>
+        
+                    </div>
+                </div>
+            </div>
+
+            <div class="feed-layout">
+                <div class="feed-column">
+                    <div class="newspaper-card-grid">
+                        
+        <a href="/posts/post_1796033183_0.html" class="feed-item">
+            <div class="feed-thumb">
+                <img src="https://www.carscoops.com/img/gallery/toyota-teases-range-extended-highlander-packed-with-chinese-tech/l-intro-1796031903.jpg" alt="토요타, 화웨이·CATL 품은 첫 EREV &#x27;하이랜더 9X&#x27; 티저 공개" referrerpolicy="no-referrer" loading="lazy">
+            </div>
+            <div class="feed-content">
+                <span class="badge-red">글로벌 뉴스</span>
+                <h4>토요타, 화웨이·CATL 품은 첫 EREV '하이랜더 9X' 티저 공개</h4>
+                <p class="feed-desc">중국 광저우 모터쇼서 첫선 보인 대형 SUV, 2027년 현지 출시 예정</p>
+                <span class="meta-info">2026-11-30 19:06</span>
+            </div>
+        </a>
+        
+        <a href="/posts/post_1795995215_2.html" class="feed-item">
+            <div class="feed-thumb">
+                <img src="https://cdn.carguy.kr/news/photo/202611/62460_88251_3252.jpg" alt="현대차, 차세대 소형 전기 SUV ‘머큐리 콘셉트’ 공개" referrerpolicy="no-referrer" loading="lazy">
+            </div>
+            <div class="feed-content">
+                <span class="badge-red">국내 이슈</span>
+                <h4>현대차, 차세대 소형 전기 SUV ‘머큐리 콘셉트’ 공개</h4>
+                <p class="feed-desc">2026 광저우 모터쇼서 베일 벗어... 양산형 ‘아이오닉 M’ 2027년 상반기 중국 출시</p>
+                <span class="meta-info">2026-11-30 08:33</span>
+            </div>
+        </a>
+        
         <a href="/posts/post_1795995171_1.html" class="feed-item">
             <div class="feed-thumb">
                 <img src="https://cdn.motorgraph.com/news/photo/202611/45036_215701_5713.jpg" alt="BYD, 9분 완충 플래그십 MPV &#x27;웨일&#x27; 세계 최초 공개" referrerpolicy="no-referrer" loading="lazy">
@@ -4339,21 +4299,25 @@
             </div>
         </a>
         
-            </div>
-            <aside class="side-column">
-                <div class="sidebar-sticky">
-                    <ins class="adsbygoogle"
-                         style="display:inline-block;width:300px;height:600px"
-                         data-ad-client="ca-pub-4793184080983542"
-                         data-ad-slot="5924062639"></ins>
-                    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+                    </div>
                 </div>
-            </aside>
-        </div>
-    </div>
+                <aside class="side-column">
+                    <div class="sidebar-sticky">
+                        <span class="ad-label">ADVERTISEMENT</span>
+                        <ins class="adsbygoogle"
+                             style="display:inline-block;width:300px;height:600px"
+                             data-ad-client="ca-pub-4793184080983542"
+                             data-ad-slot="5924062639"></ins>
+                        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    </main>
 
     <footer class="site-footer">
     <div class="footer-inner">
+        <div class="footer-brand">CAR<span>ISSUE</span></div>
         <div class="footer-links">
             <a href="/about.html">About Us</a> &bull;
             <a href="/privacy.html">개인정보처리방침</a> &bull;
@@ -4364,5 +4328,68 @@
     </div>
 </footer>
 
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var matchContainers = document.querySelectorAll('[data-match-id]');
+            matchContainers.forEach(function(container) {
+                var matchId = container.getAttribute('data-match-id');
+                var initA = parseInt(container.getAttribute('data-init-a') || '50', 10);
+                var initB = parseInt(container.getAttribute('data-init-b') || '50', 10);
+                var storageKey = 'carissue_arena_' + matchId;
+
+                var state = { a: initA, b: initB, voted: null };
+                try {
+                    var saved = JSON.parse(localStorage.getItem(storageKey));
+                    if (saved && typeof saved.a === 'number' && typeof saved.b === 'number') {
+                        state = saved;
+                    }
+                } catch (e) {}
+
+                var btns = container.querySelectorAll('[data-choice]');
+                var barA = container.querySelector('[data-role="bar-a"]');
+                var barB = container.querySelector('[data-role="bar-b"]');
+                var labelA = container.querySelector('[data-role="label-a"]');
+                var labelB = container.querySelector('[data-role="label-b"]');
+                var totalEl = container.querySelector('[data-role="total"]');
+
+                var nameA = btns[0] ? (btns[0].querySelector('.vs-contender-name, .rival-car-name')?.textContent || 'A') : 'A';
+                var nameB = btns[1] ? (btns[1].querySelector('.vs-contender-name, .rival-car-name')?.textContent || 'B') : 'B';
+
+                function render() {
+                    var total = state.a + state.b;
+                    var pctA = total > 0 ? Math.round((state.a / total) * 100) : 50;
+                    var pctB = 100 - pctA;
+
+                    if (barA) barA.style.width = pctA + '%';
+                    if (barB) barB.style.width = pctB + '%';
+                    if (labelA) labelA.textContent = nameA + ' ' + pctA + '%';
+                    if (labelB) labelB.textContent = nameB + ' ' + pctB + '%';
+                    if (totalEl) totalEl.textContent = '총 ' + total.toLocaleString() + '명 참여';
+
+                    btns.forEach(function(btn) {
+                        btn.classList.toggle('voted', btn.getAttribute('data-choice') === state.voted);
+                    });
+                }
+
+                btns.forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        var choice = btn.getAttribute('data-choice');
+                        if (state.voted === choice) return;
+                        if (state.voted === 'a' && state.a > 0) state.a -= 1;
+                        if (state.voted === 'b' && state.b > 0) state.b -= 1;
+                        state[choice] = (state[choice] || 0) + 1;
+                        state.voted = choice;
+                        try {
+                            localStorage.setItem(storageKey, JSON.stringify(state));
+                        } catch (e) {}
+                        render();
+                    });
+                });
+
+                render();
+            });
+        });
+    </script>
 </body>
 </html>
