@@ -1027,3 +1027,450 @@ img {
     font-size: 12px;
     color: var(--ink-muted);
 }
+
+/* =========================================================
+   8. CUSTOM SVG LOGO & VS ARENA HERO / RIVAL GRID
+   ========================================================= */
+.masthead-logo-svg {
+    height: 62px;
+    width: auto;
+    max-width: 100%;
+    display: block;
+}
+
+@media (max-width: 640px) {
+    .masthead-logo-svg {
+        height: 46px;
+    }
+}
+
+/* 오늘의 빅매치 히어로 */
+.arena-hero {
+    background: var(--bg-card);
+    border: 3px solid var(--ink-black);
+    box-shadow: 7px 7px 0 var(--ink-black);
+    padding: 24px 24px 26px;
+    margin-bottom: 36px;
+}
+
+.arena-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 3px double var(--ink-black);
+    flex-wrap: wrap;
+}
+
+.arena-kicker-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.arena-badge-live {
+    background: var(--marvel-red);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    padding: 4px 10px;
+    border: 1.5px solid var(--ink-black);
+    text-transform: uppercase;
+}
+
+.arena-hero-subtitle {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink-muted);
+    letter-spacing: 0.02em;
+}
+
+.arena-total-votes {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink-black);
+    background: var(--bg-paper-alt);
+    border: 1px solid var(--ink-black);
+    padding: 4px 10px;
+}
+
+.arena-hero-title {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.28;
+    color: var(--ink-black);
+    text-align: center;
+    margin-bottom: 20px;
+    word-break: keep-all;
+}
+
+.arena-hero-title .vs-accent {
+    color: var(--marvel-red);
+    font-style: italic;
+    margin: 0 6px;
+}
+
+/* 좌우 분할 VS 배틀 카드 */
+.vs-battle-split {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: stretch;
+}
+
+.vs-center-emblem {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-8deg);
+    z-index: 3;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--marvel-red);
+    color: #FFFFFF;
+    border: 3px solid var(--ink-black);
+    box-shadow: 3px 3px 0 var(--ink-black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-sans);
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+}
+
+.vs-contender {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--bg-paper);
+    border: 2px solid var(--ink-black);
+    padding: 20px 22px;
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--font-sans);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.vs-contender:hover {
+    background: var(--bg-paper-alt);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--ink-black);
+}
+
+.vs-contender.voted {
+    border-color: var(--marvel-red);
+    background: #FFF5F5;
+    box-shadow: 4px 4px 0 var(--marvel-red);
+}
+
+.vs-side-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+}
+
+.vs-contender-name {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--ink-black);
+    margin-bottom: 6px;
+    word-break: keep-all;
+}
+
+.vs-contender-tagline {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--marvel-red);
+    margin-bottom: 14px;
+}
+
+.vs-spec-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--rule-light);
+    font-size: 13px;
+    color: var(--ink-body);
+}
+
+.vs-spec-list li strong {
+    color: var(--ink-black);
+}
+
+.vs-vote-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--ink-black);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    border: 1.5px solid var(--ink-black);
+    transition: background 0.15s ease;
+}
+
+.vs-contender:hover .vs-vote-cta,
+.vs-contender.voted .vs-vote-cta {
+    background: var(--marvel-red);
+    border-color: var(--ink-black);
+}
+
+.vs-stamp-mark {
+    display: none;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    border: 2.5px solid var(--marvel-red);
+    color: var(--marvel-red);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    padding: 2px 7px;
+    transform: rotate(-9deg);
+    background: rgba(255, 255, 255, 0.94);
+}
+
+.vs-contender.voted .vs-stamp-mark {
+    display: inline-block;
+}
+
+/* 애니메이션 투표율 게이지 바 */
+.vs-gauge-section {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 2px solid var(--ink-black);
+}
+
+.vs-gauge-labels {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    gap: 10px;
+}
+
+.vs-gauge-left-label {
+    color: var(--marvel-red);
+}
+
+.vs-gauge-right-label {
+    color: var(--ink-black);
+}
+
+.vs-gauge-track {
+    display: flex;
+    width: 100%;
+    height: 18px;
+    background: var(--bg-paper-alt);
+    border: 2px solid var(--ink-black);
+    overflow: hidden;
+}
+
+.vs-gauge-fill-a {
+    height: 100%;
+    width: 50%;
+    background: var(--marvel-red);
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vs-gauge-fill-b {
+    height: 100%;
+    width: 50%;
+    background: var(--ink-black);
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 760px) {
+    .arena-hero {
+        padding: 18px 16px 20px;
+    }
+    .arena-hero-title {
+        font-size: 23px;
+    }
+    .vs-battle-split {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    .vs-center-emblem {
+        width: 48px;
+        height: 48px;
+        font-size: 16px;
+    }
+    .vs-contender-name {
+        font-size: 20px;
+    }
+}
+
+/* 역대급 라이벌 투표전 4개 매치업 그리드 */
+.rival-section {
+    margin-bottom: 40px;
+}
+
+.rival-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+@media (max-width: 760px) {
+    .rival-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.rival-card {
+    background: var(--bg-card);
+    border: 2px solid var(--ink-black);
+    box-shadow: 4px 4px 0 var(--ink-black);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.rival-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule-light);
+}
+
+.rival-cat {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: var(--marvel-red);
+    text-transform: uppercase;
+}
+
+.rival-votes-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+}
+
+.rival-title {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--ink-black);
+    word-break: keep-all;
+}
+
+.rival-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.rival-vote-btn {
+    position: relative;
+    background: var(--bg-paper);
+    border: 1.5px solid var(--ink-black);
+    padding: 12px 10px;
+    cursor: pointer;
+    text-align: center;
+    font-family: var(--font-sans);
+    transition: background 0.14s ease, transform 0.14s ease;
+}
+
+.rival-vote-btn:hover {
+    background: var(--bg-paper-alt);
+    transform: translateY(-1px);
+}
+
+.rival-vote-btn.voted {
+    border-color: var(--marvel-red);
+    background: #FFF5F5;
+    box-shadow: 2px 2px 0 var(--marvel-red);
+}
+
+.rival-car-name {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink-black);
+    margin-bottom: 3px;
+    word-break: keep-all;
+}
+
+.rival-car-sub {
+    display: block;
+    font-size: 11px;
+    color: var(--ink-muted);
+}
+
+.rival-gauge-wrap {
+    margin-top: 2px;
+}
+
+.rival-gauge-track {
+    display: flex;
+    width: 100%;
+    height: 12px;
+    background: var(--bg-paper-alt);
+    border: 1.5px solid var(--ink-black);
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+.rival-gauge-a {
+    height: 100%;
+    width: 50%;
+    background: var(--marvel-red);
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rival-gauge-b {
+    height: 100%;
+    width: 50%;
+    background: var(--ink-black);
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rival-gauge-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.rival-stat-a {
+    color: var(--marvel-red);
+}
+
+.rival-stat-b {
+    color: var(--ink-black);
+}
+
+/* 하단 DAILY AUTO NEWS SEO 피드 섹션 구분 */
+.daily-news-section {
+    margin-top: 12px;
+    padding-top: 24px;
+    border-top: 4px double var(--rule-strong);
+}

@@ -3,34 +3,205 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CARISSUE - 글로벌 &amp; 국내 자동차 전문 신문</title>
-    <meta name="description" content="신차 출시, 스파이샷, 업계 동향 및 시승기 등 가장 빠르고 정확한 프리미엄 자동차 뉴스 포털">
-    <link rel="icon" href="/assets/favicon.ico" type="image/x-icon">
+    <title>CARISSUE VS ARENA - 자동차 라이벌 투표 아레나 &amp; 데일리 오토 뉴스</title>
+    <meta name="description" content="BMW 5시리즈 vs 벤츠 E클래스, 쏘렌토 vs 싼타페 등 영원한 자동차 라이벌 VS 투표 아레나와 최신 국내·글로벌 자동차 뉴스">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="/assets/favicon.ico" type="image/x-icon">
     <link rel="canonical" href="{{SITE_URL}}/">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-    <link rel="stylesheet" href="/assets/style.css?v=2">
+    <link rel="stylesheet" href="/assets/style.css?v=3">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ADSENSE_CLIENT}}" crossorigin="anonymous"></script>
 </head>
 <body>
     {{SITE_HEADER}}
 
     <main class="main-container">
-        <!-- 신문 1면: 좌측 메인 특종 기사 + 우측 최신 속보 리스트 -->
-        <section class="front-page-grid" aria-label="1면 주요 기사">
-            <div class="lead-story-col">
-                {{TOP_HERO_HTML}}
+        <!-- 1. 최상단 히어로: 오늘의 빅매치 VS 배틀 카드 -->
+        <section id="today-big-match" class="arena-hero" data-match-id="bigmatch_5series_vs_eclass" data-init-a="54" data-init-b="46" aria-label="오늘의 빅매치">
+            <div class="arena-hero-top">
+                <div class="arena-kicker-group">
+                    <span class="arena-badge-live">TODAY'S BIG MATCH</span>
+                    <span class="arena-hero-subtitle">영원한 비즈니스 세단 라이벌</span>
+                </div>
+                <span class="arena-total-votes" data-role="total">실시간 투표 집계 중</span>
             </div>
-            <div class="breaking-col">
-                <div class="breaking-col-header">
-                    <span class="breaking-col-title">최신 속보</span>
-                    <span class="breaking-col-tag">BREAKING</span>
+
+            <h1 class="arena-hero-title">
+                BMW 5시리즈 <span class="vs-accent">VS</span> 벤츠 E클래스
+            </h1>
+
+            <div class="vs-battle-split">
+                <div class="vs-center-emblem" aria-hidden="true">VS</div>
+
+                <button type="button" class="vs-contender" data-choice="a">
+                    <span class="vs-stamp-mark">MY PICK!</span>
+                    <div>
+                        <span class="vs-side-tag">CORNER A &middot; SPORTY DRIVING</span>
+                        <div class="vs-contender-name">BMW 5시리즈</div>
+                        <div class="vs-contender-tagline">"운전의 재미와 날카로운 핸들링"</div>
+                        <ul class="vs-spec-list">
+                            <li><strong>핵심 강점:</strong> 탄탄한 하체 세팅 &amp; 민첩한 코너링</li>
+                            <li><strong>실내 감성:</strong> 커브드 디스플레이 &amp; 인터랙션 바</li>
+                            <li><strong>추천 오너:</strong> 직접 운전하는 오너 드리븐 성향</li>
+                        </ul>
+                    </div>
+                    <span class="vs-vote-cta">BMW 5시리즈에 투표하기</span>
+                </button>
+
+                <button type="button" class="vs-contender" data-choice="b">
+                    <span class="vs-stamp-mark">MY PICK!</span>
+                    <div>
+                        <span class="vs-side-tag">CORNER B &middot; CLASSIC LUXURY</span>
+                        <div class="vs-contender-name">벤츠 E클래스</div>
+                        <div class="vs-contender-tagline">"압도적 하차감과 고급스러운 승차감"</div>
+                        <ul class="vs-spec-list">
+                            <li><strong>핵심 강점:</strong> 부드러운 승차감 &amp; 정숙한 실내 공간</li>
+                            <li><strong>실내 감성:</strong> MBUX 슈퍼스크린 &amp; 클래식 럭셔리</li>
+                            <li><strong>추천 오너:</strong> 품격 있는 패밀리·비즈니스 세단 선호</li>
+                        </ul>
+                    </div>
+                    <span class="vs-vote-cta">벤츠 E클래스에 투표하기</span>
+                </button>
+            </div>
+
+            <div class="vs-gauge-section">
+                <div class="vs-gauge-labels">
+                    <span class="vs-gauge-left-label" data-role="label-a">BMW 5시리즈 54%</span>
+                    <span class="vs-gauge-right-label" data-role="label-b">벤츠 E클래스 46%</span>
                 </div>
-                <div class="breaking-list">
-                    {{SUB_HEROES_HTML}}
+                <div class="vs-gauge-track">
+                    <div class="vs-gauge-fill-a" data-role="bar-a"></div>
+                    <div class="vs-gauge-fill-b" data-role="bar-b"></div>
                 </div>
+            </div>
+        </section>
+
+        <!-- 2. 역대급 라이벌 투표전 (4개 매치업 그리드) -->
+        <section id="rival-arena" class="rival-section" aria-label="역대급 라이벌 투표전">
+            <div class="section-heading">
+                <span>역대급 라이벌 투표전</span>
+                <span class="section-heading-sub">HEAD-TO-HEAD BATTLES</span>
+            </div>
+
+            <div class="rival-grid">
+                <!-- 매치업 1 -->
+                <article class="rival-card" data-match-id="rival_sorento_vs_santafe" data-init-a="61" data-init-b="39">
+                    <div class="rival-card-head">
+                        <span class="rival-cat">국산 패밀리 SUV 대전</span>
+                        <span class="rival-votes-count" data-role="total">100표</span>
+                    </div>
+                    <h2 class="rival-title">쏘렌토 하이브리드 vs 싼타페 하이브리드</h2>
+                    <div class="rival-btn-row">
+                        <button type="button" class="rival-vote-btn" data-choice="a">
+                            <span class="rival-car-name">쏘렌토 하이브리드</span>
+                            <span class="rival-car-sub">완성형 디자인 &middot; 무난한 국밥</span>
+                        </button>
+                        <button type="button" class="rival-vote-btn" data-choice="b">
+                            <span class="rival-car-name">싼타페 하이브리드</span>
+                            <span class="rival-car-sub">압도적 공간 &middot; 차박 최적화</span>
+                        </button>
+                    </div>
+                    <div class="rival-gauge-wrap">
+                        <div class="rival-gauge-track">
+                            <div class="rival-gauge-a" data-role="bar-a"></div>
+                            <div class="rival-gauge-b" data-role="bar-b"></div>
+                        </div>
+                        <div class="rival-gauge-stats">
+                            <span class="rival-stat-a" data-role="label-a">쏘렌토 61%</span>
+                            <span class="rival-stat-b" data-role="label-b">싼타페 39%</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 매치업 2 -->
+                <article class="rival-card" data-match-id="rival_grandeur_vs_k8" data-init-a="57" data-init-b="43">
+                    <div class="rival-card-head">
+                        <span class="rival-cat">국산 준대형 세단 대전</span>
+                        <span class="rival-votes-count" data-role="total">100표</span>
+                    </div>
+                    <h2 class="rival-title">그랜저 vs K8</h2>
+                    <div class="rival-btn-row">
+                        <button type="button" class="rival-vote-btn" data-choice="a">
+                            <span class="rival-car-name">현대 그랜저</span>
+                            <span class="rival-car-sub">성공의 상징 &middot; 중후한 존재감</span>
+                        </button>
+                        <button type="button" class="rival-vote-btn" data-choice="b">
+                            <span class="rival-car-name">기아 K8</span>
+                            <span class="rival-car-sub">세련된 패스트백 &middot; 젊은 감각</span>
+                        </button>
+                    </div>
+                    <div class="rival-gauge-wrap">
+                        <div class="rival-gauge-track">
+                            <div class="rival-gauge-a" data-role="bar-a"></div>
+                            <div class="rival-gauge-b" data-role="bar-b"></div>
+                        </div>
+                        <div class="rival-gauge-stats">
+                            <span class="rival-stat-a" data-role="label-a">그랜저 57%</span>
+                            <span class="rival-stat-b" data-role="label-b">K8 43%</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 매치업 3 -->
+                <article class="rival-card" data-match-id="rival_gv70_vs_glc" data-init-a="52" data-init-b="48">
+                    <div class="rival-card-head">
+                        <span class="rival-cat">프리미엄 중형 SUV 대전</span>
+                        <span class="rival-votes-count" data-role="total">100표</span>
+                    </div>
+                    <h2 class="rival-title">제네시스 GV70 vs 벤츠 GLC</h2>
+                    <div class="rival-btn-row">
+                        <button type="button" class="rival-vote-btn" data-choice="a">
+                            <span class="rival-car-name">제네시스 GV70</span>
+                            <span class="rival-car-sub">풀옵션 가성비 &middot; 국내 AS 최강</span>
+                        </button>
+                        <button type="button" class="rival-vote-btn" data-choice="b">
+                            <span class="rival-car-name">벤츠 GLC</span>
+                            <span class="rival-car-sub">삼각별 프리미엄 &middot; 수입 SUV 정석</span>
+                        </button>
+                    </div>
+                    <div class="rival-gauge-wrap">
+                        <div class="rival-gauge-track">
+                            <div class="rival-gauge-a" data-role="bar-a"></div>
+                            <div class="rival-gauge-b" data-role="bar-b"></div>
+                        </div>
+                        <div class="rival-gauge-stats">
+                            <span class="rival-stat-a" data-role="label-a">GV70 52%</span>
+                            <span class="rival-stat-b" data-role="label-b">GLC 48%</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 매치업 4 -->
+                <article class="rival-card" data-match-id="rival_ioniq5_vs_modely" data-init-a="45" data-init-b="55">
+                    <div class="rival-card-head">
+                        <span class="rival-cat">전기 SUV 패권 대전</span>
+                        <span class="rival-votes-count" data-role="total">100표</span>
+                    </div>
+                    <h2 class="rival-title">아이오닉5 vs 모델Y</h2>
+                    <div class="rival-btn-row">
+                        <button type="button" class="rival-vote-btn" data-choice="a">
+                            <span class="rival-car-name">현대 아이오닉5</span>
+                            <span class="rival-car-sub">800V 초급속 &middot; 편안한 승차감</span>
+                        </button>
+                        <button type="button" class="rival-vote-btn" data-choice="b">
+                            <span class="rival-car-name">테슬라 모델Y</span>
+                            <span class="rival-car-sub">슈퍼차저 &middot; 압도적 소프트웨어</span>
+                        </button>
+                    </div>
+                    <div class="rival-gauge-wrap">
+                        <div class="rival-gauge-track">
+                            <div class="rival-gauge-a" data-role="bar-a"></div>
+                            <div class="rival-gauge-b" data-role="bar-b"></div>
+                        </div>
+                        <div class="rival-gauge-stats">
+                            <span class="rival-stat-a" data-role="label-a">아이오닉5 45%</span>
+                            <span class="rival-stat-b" data-role="label-b">모델Y 55%</span>
+                        </div>
+                    </div>
+                </article>
             </div>
         </section>
 
@@ -46,30 +217,111 @@
             <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
         </div>
 
-        <!-- 하단 신문 칼럼형 카드 그리드 + 우측 사이드바 -->
-        <section id="latest-columns" class="feed-layout" aria-label="최신 칼럼">
-            <div class="feed-column">
-                <div class="section-heading">
-                    <span>AUTOMOTIVE COLUMNS</span>
-                    <span class="section-heading-sub">LATEST DISPATCH</span>
+        <!-- 3. 하단 DAILY AUTO NEWS (SEO 유입용 신문 칼럼 서브 피드) -->
+        <section id="daily-auto-news" class="daily-news-section" aria-label="DAILY AUTO NEWS">
+            <div class="section-heading">
+                <span>DAILY AUTO NEWS</span>
+                <span class="section-heading-sub">NEWSPAPER DISPATCH</span>
+            </div>
+
+            <div class="front-page-grid">
+                <div class="lead-story-col">
+                    {{TOP_HERO_HTML}}
                 </div>
-                <div class="newspaper-card-grid">
-                    {{FEED_LIST_HTML}}
+                <div class="breaking-col">
+                    <div class="breaking-col-header">
+                        <span class="breaking-col-title">최신 속보</span>
+                        <span class="breaking-col-tag">BREAKING</span>
+                    </div>
+                    <div class="breaking-list">
+                        {{SUB_HEROES_HTML}}
+                    </div>
                 </div>
             </div>
-            <aside class="side-column">
-                <div class="sidebar-sticky">
-                    <span class="ad-label">ADVERTISEMENT</span>
-                    <ins class="adsbygoogle"
-                         style="display:inline-block;width:300px;height:600px"
-                         data-ad-client="{{ADSENSE_CLIENT}}"
-                         data-ad-slot="{{AD_SLOT_SIDEBAR}}"></ins>
-                    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+
+            <div class="feed-layout">
+                <div class="feed-column">
+                    <div class="newspaper-card-grid">
+                        {{FEED_LIST_HTML}}
+                    </div>
                 </div>
-            </aside>
+                <aside class="side-column">
+                    <div class="sidebar-sticky">
+                        <span class="ad-label">ADVERTISEMENT</span>
+                        <ins class="adsbygoogle"
+                             style="display:inline-block;width:300px;height:600px"
+                             data-ad-client="{{ADSENSE_CLIENT}}"
+                             data-ad-slot="{{AD_SLOT_SIDEBAR}}"></ins>
+                        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+                    </div>
+                </aside>
+            </div>
         </section>
     </main>
 
     {{SITE_FOOTER}}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var matchContainers = document.querySelectorAll('[data-match-id]');
+            matchContainers.forEach(function(container) {
+                var matchId = container.getAttribute('data-match-id');
+                var initA = parseInt(container.getAttribute('data-init-a') || '50', 10);
+                var initB = parseInt(container.getAttribute('data-init-b') || '50', 10);
+                var storageKey = 'carissue_arena_' + matchId;
+
+                var state = { a: initA, b: initB, voted: null };
+                try {
+                    var saved = JSON.parse(localStorage.getItem(storageKey));
+                    if (saved && typeof saved.a === 'number' && typeof saved.b === 'number') {
+                        state = saved;
+                    }
+                } catch (e) {}
+
+                var btns = container.querySelectorAll('[data-choice]');
+                var barA = container.querySelector('[data-role="bar-a"]');
+                var barB = container.querySelector('[data-role="bar-b"]');
+                var labelA = container.querySelector('[data-role="label-a"]');
+                var labelB = container.querySelector('[data-role="label-b"]');
+                var totalEl = container.querySelector('[data-role="total"]');
+
+                var nameA = btns[0] ? (btns[0].querySelector('.vs-contender-name, .rival-car-name')?.textContent || 'A') : 'A';
+                var nameB = btns[1] ? (btns[1].querySelector('.vs-contender-name, .rival-car-name')?.textContent || 'B') : 'B';
+
+                function render() {
+                    var total = state.a + state.b;
+                    var pctA = total > 0 ? Math.round((state.a / total) * 100) : 50;
+                    var pctB = 100 - pctA;
+
+                    if (barA) barA.style.width = pctA + '%';
+                    if (barB) barB.style.width = pctB + '%';
+                    if (labelA) labelA.textContent = nameA + ' ' + pctA + '%';
+                    if (labelB) labelB.textContent = nameB + ' ' + pctB + '%';
+                    if (totalEl) totalEl.textContent = '총 ' + total.toLocaleString() + '명 참여';
+
+                    btns.forEach(function(btn) {
+                        btn.classList.toggle('voted', btn.getAttribute('data-choice') === state.voted);
+                    });
+                }
+
+                btns.forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        var choice = btn.getAttribute('data-choice');
+                        if (state.voted === choice) return;
+                        if (state.voted === 'a' && state.a > 0) state.a -= 1;
+                        if (state.voted === 'b' && state.b > 0) state.b -= 1;
+                        state[choice] = (state[choice] || 0) + 1;
+                        state.voted = choice;
+                        try {
+                            localStorage.setItem(storageKey, JSON.stringify(state));
+                        } catch (e) {}
+                        render();
+                    });
+                });
+
+                render();
+            });
+        });
+    </script>
 </body>
 </html>
