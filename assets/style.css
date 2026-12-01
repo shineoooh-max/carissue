@@ -87,11 +87,13 @@ img {
     justify-content: center;
 }
 
-.masthead-logo-svg {
+.masthead-logo-svg,
+.masthead-logo-img {
     height: 48px;
     width: auto;
     max-width: 100%;
     display: block;
+    object-fit: contain;
 }
 
 .masthead-subbar {
@@ -150,8 +152,9 @@ img {
 }
 
 @media (max-width: 640px) {
-    .masthead-logo-svg {
-        height: 44px;
+    .masthead-logo-svg,
+    .masthead-logo-img {
+        height: 36px;
     }
     .masthead-nav {
         justify-content: flex-start;
