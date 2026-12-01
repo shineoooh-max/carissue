@@ -27,6 +27,16 @@ def load_template(filename):
         return f.read()
 
 
+def render_sidebar_widget():
+    sidebar_path = os.path.join(config.TEMPLATES_DIR, "sidebar.html")
+    if not os.path.exists(sidebar_path):
+        return ""
+    html = load_template("sidebar.html")
+    html = html.replace("{{ADSENSE_CLIENT}}", config.ADSENSE_CLIENT)
+    html = html.replace("{{AD_SLOT_SIDEBAR}}", config.AD_SLOTS["sidebar"])
+    return html
+
+
 def load_history():
     if os.path.exists(config.HISTORY_FILE):
         with open(config.HISTORY_FILE, "r", encoding="utf-8") as f:
@@ -305,6 +315,7 @@ def build_article_page(item_data, all_posts, article_tpl):
     replacements = {
         "{{SITE_HEADER}}": load_template("header.html"),
         "{{SITE_FOOTER}}": load_template("footer.html"),
+        "{{SIDEBAR_WIDGET_HTML}}": render_sidebar_widget(),
         "{{SITE_URL}}": config.SITE_URL,
         "{{ADSENSE_CLIENT}}": config.ADSENSE_CLIENT,
         "{{AD_SLOT_BOTTOM}}": config.AD_SLOTS["bottom"],
@@ -374,6 +385,7 @@ def build_index_page(posts, index_tpl):
                 <div class="headline-body">
                     <span class="badge-red">{hp.get('category', '국내 이슈')}</span>
                     <h3>{hp['title']}</h3>
+                    <p class="headline-sub-desc">{hp.get('subtitle', '')}</p>
                     <span class="meta-info">{hp.get('date', '')}</span>
                 </div>
             </a>
@@ -423,6 +435,7 @@ def build_index_page(posts, index_tpl):
     replacements = {
         "{{SITE_HEADER}}": load_template("header.html"),
         "{{SITE_FOOTER}}": load_template("footer.html"),
+        "{{SIDEBAR_WIDGET_HTML}}": render_sidebar_widget(),
         "{{SITE_URL}}": config.SITE_URL,
         "{{ADSENSE_CLIENT}}": config.ADSENSE_CLIENT,
         "{{AD_SLOT_BOTTOM}}": config.AD_SLOTS["bottom"],
@@ -447,6 +460,7 @@ def build_rivals_page():
     replacements = {
         "{{SITE_HEADER}}": load_template("header.html"),
         "{{SITE_FOOTER}}": load_template("footer.html"),
+        "{{SIDEBAR_WIDGET_HTML}}": render_sidebar_widget(),
         "{{SITE_URL}}": config.SITE_URL,
         "{{ADSENSE_CLIENT}}": config.ADSENSE_CLIENT,
         "{{AD_SLOT_BOTTOM}}": config.AD_SLOTS["bottom"],
@@ -460,6 +474,7 @@ def build_rivals_page():
 def build_review_pages(all_posts):
     header_html = load_template("header.html")
     footer_html = load_template("footer.html")
+    sidebar_html = render_sidebar_widget()
 
     # 1. /review.html 아카이브 페이지
     review_tpl_path = os.path.join(config.TEMPLATES_DIR, "review.html")
@@ -468,6 +483,7 @@ def build_review_pages(all_posts):
         for marker, val in {
             "{{SITE_HEADER}}": header_html,
             "{{SITE_FOOTER}}": footer_html,
+            "{{SIDEBAR_WIDGET_HTML}}": sidebar_html,
             "{{SITE_URL}}": config.SITE_URL,
             "{{ADSENSE_CLIENT}}": config.ADSENSE_CLIENT,
         }.items():
@@ -496,6 +512,7 @@ def build_review_pages(all_posts):
         for marker, val in {
             "{{SITE_HEADER}}": header_html,
             "{{SITE_FOOTER}}": footer_html,
+            "{{SIDEBAR_WIDGET_HTML}}": sidebar_html,
             "{{SITE_URL}}": config.SITE_URL,
             "{{ADSENSE_CLIENT}}": config.ADSENSE_CLIENT,
             "{{RELATED_NEWS_HTML}}": related_html,

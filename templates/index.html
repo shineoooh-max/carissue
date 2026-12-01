@@ -9,7 +9,7 @@
     <link rel="alternate icon" href="/assets/favicon.ico" type="image/x-icon">
     <link rel="canonical" href="{{SITE_URL}}/">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-    <link rel="stylesheet" href="/assets/style.css?v=6">
+    <link rel="stylesheet" href="/assets/style.css?v=7">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ADSENSE_CLIENT}}" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -28,13 +28,15 @@
                     BMW 5시리즈(G60) <span class="vs-red">VS</span> 벤츠 E클래스(W214)
                 </h1>
 
-                <!-- 대각선 분할 실사 이미지 + 얇은 코믹스 망점 & 스피드 라인 오버레이 -->
+                <!-- 대각선 분할 실사 이미지 (클릭 투표 + 스포트라이트 호버) -->
                 <div class="vs-photo-stage">
-                    <div class="vs-photo-left">
+                    <div class="vs-photo-left" data-choice="a" role="button" tabindex="0" aria-label="BMW 5시리즈에 투표하기">
                         <img src="/assets/vs/bmw_g60.jpg" alt="BMW 5시리즈 G60">
+                        <span class="vs-click-badge">CLICK TO VOTE!</span>
                     </div>
-                    <div class="vs-photo-right">
+                    <div class="vs-photo-right" data-choice="b" role="button" tabindex="0" aria-label="벤츠 E클래스에 투표하기">
                         <img src="/assets/vs/benz_w214.jpg" alt="벤츠 E클래스 W214">
+                        <span class="vs-click-badge">CLICK TO VOTE!</span>
                     </div>
                     <div class="vs-speed-overlay"></div>
                     <div class="vs-diagonal-slash"></div>
@@ -83,9 +85,8 @@
             <span class="mobile-rival-banner-cta">VS ARENA</span>
         </a>
 
-        <!-- 중단 신문 지면 광고 -->
+        <!-- 중단 순수 광고 배너 (가운데 정렬) -->
         <div class="mid-ad-box">
-            <span class="ad-label">ADVERTISEMENT</span>
             <ins class="adsbygoogle"
                  style="display:block"
                  data-ad-client="{{ADSENSE_CLIENT}}"
@@ -95,7 +96,7 @@
             <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
         </div>
 
-        <!-- 2. DAILY AUTO NEWS 메인 피드 (좌측 뉴스 20건+아코디언 / 우측 사이드바 광고 + 라이벌 위젯) -->
+        <!-- 2. DAILY AUTO NEWS 메인 피드 (좌측 뉴스 20건+아코디언 / 우측 Sticky 사이드바 광고 + 라이벌 위젯) -->
         <section id="daily-auto-news" class="feed-layout" aria-label="DAILY AUTO NEWS">
             <div class="feed-column">
                 <div class="section-heading">
@@ -109,94 +110,7 @@
             </div>
 
             <aside class="side-column">
-                <div class="sidebar-ad-box">
-                    <span class="ad-label">ADVERTISEMENT</span>
-                    <ins class="adsbygoogle"
-                         style="display:inline-block;width:300px;height:600px"
-                         data-ad-client="{{ADSENSE_CLIENT}}"
-                         data-ad-slot="{{AD_SLOT_SIDEBAR}}"></ins>
-                    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-                </div>
-
-                <!-- 우측 사이드바 광고 바로 아래: 컴팩트 역대급 라이벌 투표전 위젯 -->
-                <div class="sidebar-rival-widget">
-                    <div class="sidebar-rival-head">
-                        <span class="sidebar-rival-title">역대급 라이벌 투표전</span>
-                        <a href="/rivals.html" class="sidebar-rival-all">전체보기 &rarr;</a>
-                    </div>
-
-                    <!-- 미니 매치 1: 쏘렌토 vs 싼타페 -->
-                    <div class="mini-rival-item" data-match-id="rival_sorento_vs_santafe" data-init-a="61" data-init-b="39">
-                        <div class="mini-rival-photo">
-                            <div class="vs-photo-left">
-                                <img src="/assets/vs/sorento_mq4.jpg" alt="쏘렌토 MQ4" loading="lazy">
-                            </div>
-                            <div class="vs-photo-right">
-                                <img src="/assets/vs/santafe_mx5.jpg" alt="싼타페 MX5" loading="lazy">
-                            </div>
-                            <div class="vs-speed-overlay"></div>
-                            <div class="vs-diagonal-slash"></div>
-                            <span class="comic-action-badge comic-vs-burst" style="font-size:13px; padding:2px 7px;">VS!</span>
-                        </div>
-                        <div class="mini-rival-name">쏘렌토(MQ4) vs 싼타페(MX5)</div>
-                        <div class="mini-rival-btns">
-                            <button type="button" class="mini-vote-btn" data-choice="a">쏘렌토</button>
-                            <button type="button" class="mini-vote-btn" data-choice="b">싼타페</button>
-                        </div>
-                        <div class="vs-gauge-track" style="height:9px;">
-                            <div class="vs-gauge-fill-a" data-role="bar-a"></div>
-                            <div class="vs-gauge-fill-b" data-role="bar-b"></div>
-                        </div>
-                    </div>
-
-                    <!-- 미니 매치 2: 그랜저 vs K8 -->
-                    <div class="mini-rival-item" data-match-id="rival_grandeur_vs_k8" data-init-a="57" data-init-b="43">
-                        <div class="mini-rival-photo">
-                            <div class="vs-photo-left">
-                                <img src="/assets/vs/grandeur_gn7.jpg" alt="그랜저 GN7" loading="lazy">
-                            </div>
-                            <div class="vs-photo-right">
-                                <img src="/assets/vs/kia_k8.jpg" alt="기아 K8" loading="lazy">
-                            </div>
-                            <div class="vs-speed-overlay"></div>
-                            <div class="vs-diagonal-slash"></div>
-                            <span class="comic-action-badge comic-vs-burst" style="font-size:13px; padding:2px 7px;">VS!</span>
-                        </div>
-                        <div class="mini-rival-name">그랜저(GN7) vs 기아 K8</div>
-                        <div class="mini-rival-btns">
-                            <button type="button" class="mini-vote-btn" data-choice="a">그랜저</button>
-                            <button type="button" class="mini-vote-btn" data-choice="b">K8</button>
-                        </div>
-                        <div class="vs-gauge-track" style="height:9px;">
-                            <div class="vs-gauge-fill-a" data-role="bar-a"></div>
-                            <div class="vs-gauge-fill-b" data-role="bar-b"></div>
-                        </div>
-                    </div>
-
-                    <!-- 미니 매치 3: GV70 vs GLC -->
-                    <div class="mini-rival-item" data-match-id="rival_gv70_vs_glc" data-init-a="52" data-init-b="48">
-                        <div class="mini-rival-photo">
-                            <div class="vs-photo-left">
-                                <img src="/assets/vs/genesis_gv70.jpg" alt="제네시스 GV70" loading="lazy">
-                            </div>
-                            <div class="vs-photo-right">
-                                <img src="/assets/vs/benz_glc.jpg" alt="벤츠 GLC" loading="lazy">
-                            </div>
-                            <div class="vs-speed-overlay"></div>
-                            <div class="vs-diagonal-slash"></div>
-                            <span class="comic-action-badge comic-vs-burst" style="font-size:13px; padding:2px 7px;">VS!</span>
-                        </div>
-                        <div class="mini-rival-name">제네시스 GV70 vs 벤츠 GLC</div>
-                        <div class="mini-rival-btns">
-                            <button type="button" class="mini-vote-btn" data-choice="a">GV70</button>
-                            <button type="button" class="mini-vote-btn" data-choice="b">GLC</button>
-                        </div>
-                        <div class="vs-gauge-track" style="height:9px;">
-                            <div class="vs-gauge-fill-a" data-role="bar-a"></div>
-                            <div class="vs-gauge-fill-b" data-role="bar-b"></div>
-                        </div>
-                    </div>
-                </div>
+                {{SIDEBAR_WIDGET_HTML}}
             </aside>
         </section>
     </main>
@@ -227,8 +141,9 @@
                 var labelB = container.querySelector('[data-role="label-b"]');
                 var totalEl = container.querySelector('[data-role="total"]');
 
-                var nameA = btns[0] ? (btns[0].querySelector('.vs-pick-name')?.textContent || btns[0].textContent.trim()) : 'A';
-                var nameB = btns[1] ? (btns[1].querySelector('.vs-pick-name')?.textContent || btns[1].textContent.trim()) : 'B';
+                var pickBtns = container.querySelectorAll('button[data-choice]');
+                var nameA = pickBtns[0] ? (pickBtns[0].querySelector('.vs-pick-name')?.textContent || pickBtns[0].textContent.trim()) : 'A';
+                var nameB = pickBtns[1] ? (pickBtns[1].querySelector('.vs-pick-name')?.textContent || pickBtns[1].textContent.trim()) : 'B';
 
                 function render() {
                     var total = state.a + state.b;

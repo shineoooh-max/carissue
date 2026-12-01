@@ -17,7 +17,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-    <link rel="stylesheet" href="/assets/style.css?v=6">
+    <link rel="stylesheet" href="/assets/style.css?v=7">
     <script type="application/ld+json">
     {{SCHEMA_JSON_LD}}
     </script>
@@ -103,14 +103,7 @@
         </main>
 
         <aside class="sidebar-wrap">
-            <div class="sidebar-sticky">
-                <span class="ad-label">ADVERTISEMENT</span>
-                <ins class="adsbygoogle"
-                     style="display:inline-block;width:300px;height:600px"
-                     data-ad-client="{{ADSENSE_CLIENT}}"
-                     data-ad-slot="{{AD_SLOT_SIDEBAR}}"></ins>
-                <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-            </div>
+            {{SIDEBAR_WIDGET_HTML}}
         </aside>
     </div>
 
@@ -217,6 +210,45 @@
 
                 renderPoll();
             }
+
+            // 사이드바 역대급 라이벌전 투표 위젯 (localStorage)
+            var matchContainers = document.querySelectorAll('[data-match-id]');
+            matchContainers.forEach(function(container) {
+                var matchId = container.getAttribute('data-match-id');
+                var initA = parseInt(container.getAttribute('data-init-a') || '50', 10);
+                var initB = parseInt(container.getAttribute('data-init-b') || '50', 10);
+                var storageKey = 'carissue_arena_' + matchId;
+                var state = { a: initA, b: initB, voted: null };
+                try {
+                    var saved = JSON.parse(localStorage.getItem(storageKey));
+                    if (saved && typeof saved.a === 'number' && typeof saved.b === 'number') state = saved;
+                } catch (e) {}
+                var btns = container.querySelectorAll('[data-choice]');
+                var barA = container.querySelector('[data-role="bar-a"]');
+                var barB = container.querySelector('[data-role="bar-b"]');
+                function render() {
+                    var total = state.a + state.b;
+                    var pctA = total > 0 ? Math.round((state.a / total) * 100) : 50;
+                    if (barA) barA.style.width = pctA + '%';
+                    if (barB) barB.style.width = (100 - pctA) + '%';
+                    btns.forEach(function(b) {
+                        b.classList.toggle('voted', b.getAttribute('data-choice') === state.voted);
+                    });
+                }
+                btns.forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        var choice = btn.getAttribute('data-choice');
+                        if (state.voted === choice) return;
+                        if (state.voted === 'a' && state.a > 0) state.a -= 1;
+                        if (state.voted === 'b' && state.b > 0) state.b -= 1;
+                        state[choice] = (state[choice] || 0) + 1;
+                        state.voted = choice;
+                        try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (e) {}
+                        render();
+                    });
+                });
+                render();
+            });
         });
     </script>
 </body>

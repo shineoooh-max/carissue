@@ -51,7 +51,7 @@ img {
    ========================================================= */
 .site-header {
     background: var(--bg-paper);
-    padding: 10px 0 4px;
+    padding: 6px 0;
 }
 
 .masthead-wrap {
@@ -64,18 +64,20 @@ img {
     position: sticky;
     top: 0;
     z-index: 1000;
-    background: var(--bg-paper);
-    border-top: 3px double var(--ink-black);
-    border-bottom: 4px solid var(--ink-black);
-    box-shadow: 0 2px 6px rgba(17, 17, 17, 0.08);
+    background: var(--ink-black);
+    border-top: 2px solid var(--ink-black);
+    border-bottom: 3px solid var(--marvel-red);
+    box-shadow: 0 3px 8px rgba(17, 17, 17, 0.16);
 }
 
 .masthead-brand {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    padding: 8px 0 10px;
+    gap: 14px;
+    padding: 4px 0;
     text-align: center;
 }
 
@@ -86,14 +88,13 @@ img {
 }
 
 .masthead-logo-svg {
-    height: 58px;
+    height: 48px;
     width: auto;
     max-width: 100%;
     display: block;
 }
 
 .masthead-subbar {
-    margin-top: 6px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -103,7 +104,7 @@ img {
     font-weight: 900;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    padding: 3px 12px;
+    padding: 4px 12px;
     border: 2px solid var(--ink-black);
 }
 
@@ -133,31 +134,19 @@ img {
     flex: 0 0 auto;
     font-size: 14px;
     font-weight: 800;
-    letter-spacing: -0.01em;
-    color: var(--ink-black);
-    padding: 4px 10px;
+    letter-spacing: 0.01em;
+    color: #FFFFFF;
+    padding: 5px 12px;
     border: 2px solid transparent;
     transition: all 0.14s ease;
 }
 
 .nav-item:hover,
-.nav-item.active {
-    background: var(--comic-yellow);
-    color: var(--ink-black);
-    border-color: var(--ink-black);
-    box-shadow: 3px 3px 0 var(--ink-black);
-}
-
-.nav-item-highlight {
+.nav-item:active {
     background: var(--marvel-red);
     color: #FFFFFF;
-    border: 2px solid var(--ink-black);
-    box-shadow: 3px 3px 0 var(--ink-black);
-}
-
-.nav-item-highlight:hover {
-    background: var(--comic-yellow);
-    color: var(--ink-black);
+    border: 2px solid #FFFFFF;
+    box-shadow: 3px 3px 0 #FFFFFF;
 }
 
 @media (max-width: 640px) {
@@ -314,6 +303,8 @@ img {
     bottom: 0;
     width: 56%;
     height: 100%;
+    cursor: pointer;
+    transition: filter 0.22s ease, transform 0.22s ease;
 }
 
 .vs-photo-left {
@@ -334,6 +325,52 @@ img {
     height: 100%;
     object-fit: cover;
     object-position: center;
+    transition: transform 0.25s ease;
+}
+
+/* 스포트라이트 호버 효과: 마우스 올린 쪽 선명 + CLICK TO VOTE! 배지, 반대쪽 딤 */
+.vs-photo-stage:has(.vs-photo-left:hover) .vs-photo-right {
+    filter: brightness(0.45);
+}
+.vs-photo-stage:has(.vs-photo-right:hover) .vs-photo-left {
+    filter: brightness(0.45);
+}
+.vs-photo-left:hover img,
+.vs-photo-right:hover img {
+    transform: scale(1.04);
+}
+
+.vs-click-badge {
+    position: absolute;
+    bottom: 12px;
+    z-index: 4;
+    background: var(--comic-yellow);
+    color: var(--ink-black);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border: 2px solid var(--ink-black);
+    box-shadow: 2px 2px 0 var(--ink-black);
+    opacity: 0;
+    transform: translateY(4px) rotate(-3deg);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    pointer-events: none;
+}
+
+.vs-photo-left .vs-click-badge {
+    left: 12px;
+}
+
+.vs-photo-right .vs-click-badge {
+    right: 12px;
+    transform: translateY(4px) rotate(3deg);
+}
+
+.vs-photo-left:hover .vs-click-badge,
+.vs-photo-right:hover .vs-click-badge {
+    opacity: 1;
+    transform: translateY(0) rotate(-3deg);
 }
 
 /* 대각선 중앙 잉크 분할선 + 얇은 코믹스 망점 & 스피드 라인 오버레이 */
@@ -621,8 +658,20 @@ img {
     font-weight: 800;
     line-height: 1.35;
     color: var(--ink-black);
-    margin: 4px 0 3px;
+    margin: 4px 0 4px;
     word-break: keep-all;
+}
+
+.headline-sub-desc {
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.42;
+    color: var(--ink-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 4px;
 }
 
 .headline-row:hover .headline-body h3 {
@@ -800,19 +849,24 @@ img {
     color: var(--marvel-red);
 }
 
-/* 우측 사이드바: 광고 + 역대급 라이벌 투표전 컴팩트 위젯 */
-.side-column {
+/* 우측 Sticky 사이드바: 광고 + 역대급 라이벌 투표전 컴팩트 위젯 */
+.side-column,
+.sidebar-wrap {
+    min-width: 0;
+}
+
+.sticky-sidebar-inner {
+    position: sticky;
+    top: 72px;
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 20px;
 }
 
 .sidebar-ad-box {
-    width: 310px;
+    width: 300px;
     min-height: 600px;
-    background: var(--bg-paper-alt);
-    border: 2px solid var(--ink-black);
-    padding: 10px 4px;
+    margin: 0 auto;
     text-align: center;
 }
 
@@ -900,8 +954,10 @@ img {
     .feed-layout {
         grid-template-columns: 1fr;
     }
-    .side-column,
-    .sidebar-wrap {
+    .sticky-sidebar-inner {
+        position: static;
+    }
+    .sidebar-ad-box {
         display: none !important;
     }
 }
@@ -1258,12 +1314,18 @@ img {
 /* =========================================================
    7. CLEAN NEWSPAPER AD CONTAINERS, RELATED, MODAL, FOOTER
    ========================================================= */
+.mid-ad-box {
+    max-width: 1200px;
+    margin: 24px auto;
+    text-align: center;
+    clear: both;
+}
+
 .ad-newspaper-box,
 .ad-in-article,
 .ad-bottom,
-.ad-multiplex,
-.mid-ad-box {
-    margin: 28px 0;
+.ad-multiplex {
+    margin: 28px auto;
     padding: 12px 14px 16px;
     background: var(--bg-paper-alt);
     border: 1.5px solid var(--rule-light);
