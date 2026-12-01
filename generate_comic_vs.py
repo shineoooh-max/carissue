@@ -12,12 +12,12 @@ USER_AGENT = "CarIssueBot/1.0 (https://carissue.koo1000.com; shineoooh@gmail.com
 
 def build_prompt(car_a_en, car_b_en):
     return (
-        "Marvel comic book style dynamic split-screen illustration, no text, no letters, no watermark. "
-        f"Diagonal ink black split line in the center. Left side: {car_a_en} speeding forward with orange and yellow "
-        f"comic speed lines, halftone dot shading, bold black ink outlines. Right side: {car_b_en} speeding forward "
-        "with white and black comic action lines, halftone dot texture, bold black ink outlines. "
-        "Center: explosive red and yellow comic book spark effect on the dividing line. "
-        "Vintage American comic book paper aesthetic, ultra-detailed graphic novel art style."
+        "2D American Marvel comic book ink illustration, bright vivid colors, single split-screen panel (NOT 4-panel grid), "
+        "NO dark studio background, NO realistic photography, no text, no letters, no watermark. "
+        f"Left car: {car_a_en} vs Right car: {car_b_en} racing head-to-head on a bright daytime asphalt road, "
+        "diagonal ink black split line in the center, bold black ink outlines, Ben-Day halftone dots, "
+        "red and yellow speed lines, central explosive comic spark. "
+        "2D American Marvel comic book ink illustration, bright vivid colors, single split-screen panel, NO realistic photography."
     )
 
 
