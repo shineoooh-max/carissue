@@ -1983,3 +1983,87 @@ img {
         width: calc(100% + 32px);
     }
 }
+
+/* =========================================================
+   11. COMIC POSTER VS STAGE & DIAGONAL TRANSPARENT CLICK ZONES
+   ========================================================= */
+.vs-poster-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border: 3px solid var(--ink-black);
+    overflow: hidden;
+    background: var(--ink-black);
+    margin-bottom: 12px;
+}
+
+.vs-comic-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+.vs-zone-left,
+.vs-zone-right {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    cursor: pointer;
+    background: transparent;
+    transition: background 0.22s ease;
+}
+
+.vs-zone-left {
+    clip-path: polygon(0 0, 56% 0, 44% 100%, 0 100%);
+}
+
+.vs-zone-right {
+    clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%);
+}
+
+/* 좌측/우측 대각선 투명 클릭 구역 + 하단 버튼 연동 스포트라이트 */
+.bigmatch-card:has(.vs-zone-left:hover) .vs-zone-right,
+.bigmatch-card:has(.vs-pick-btn[data-choice="a"]:hover) .vs-zone-right {
+    background: rgba(17, 17, 17, 0.56);
+}
+
+.bigmatch-card:has(.vs-zone-right:hover) .vs-zone-left,
+.bigmatch-card:has(.vs-pick-btn[data-choice="b"]:hover) .vs-zone-left {
+    background: rgba(17, 17, 17, 0.56);
+}
+
+.bigmatch-card:has(.vs-zone-left:hover) .vs-pick-btn[data-choice="a"],
+.bigmatch-card:has(.vs-zone-right:hover) .vs-pick-btn[data-choice="b"] {
+    background: var(--marvel-red);
+    color: #FFFFFF;
+    transform: translate(-1px, -1px);
+}
+
+.vs-zone-left .vs-click-badge {
+    left: 12px;
+}
+
+.vs-zone-right .vs-click-badge {
+    right: 12px;
+}
+
+.bigmatch-card:has(.vs-zone-left:hover) .vs-zone-left .vs-click-badge,
+.bigmatch-card:has(.vs-pick-btn[data-choice="a"]:hover) .vs-zone-left .vs-click-badge,
+.bigmatch-card:has(.vs-zone-right:hover) .vs-zone-right .vs-click-badge,
+.bigmatch-card:has(.vs-pick-btn[data-choice="b"]:hover) .vs-zone-right .vs-click-badge {
+    opacity: 1;
+    transform: translateY(0) rotate(-3deg);
+}
+
+.weekly-badge {
+    display: inline-block;
+    background: var(--comic-yellow);
+    color: var(--ink-black);
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border: 2px solid var(--ink-black);
+    box-shadow: 2px 2px 0 var(--ink-black);
+}

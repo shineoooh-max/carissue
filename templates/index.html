@@ -9,7 +9,7 @@
     <link rel="alternate icon" href="/assets/favicon.ico" type="image/x-icon">
     <link rel="canonical" href="{{SITE_URL}}/">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-    <link rel="stylesheet" href="/assets/style.css?v=10">
+    <link rel="stylesheet" href="/assets/style.css?v=11">
     <script src="/assets/arena.js?v=2" defer></script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ADSENSE_CLIENT}}" crossorigin="anonymous"></script>
 </head>
@@ -17,58 +17,12 @@
     {{SITE_HEADER}}
 
     <main class="main-container">
-        <!-- 1. PC 2단 메인(좌 45% 오늘의 빅매치 : 우 55% 오늘의 핵심 뉴스) -->
+        <!-- 1. PC 2단 메인(좌 60% 이번 주 빅매치 : 우 40% 오늘의 핵심 뉴스) -->
         <section class="top-arena-news-grid" aria-label="오늘의 빅매치 및 핵심 뉴스">
-            <!-- 좌측 45%: 오늘의 빅매치 -->
-            <div id="today-big-match" class="bigmatch-card" data-match-id="bigmatch_5series_vs_eclass" data-init-a="54" data-init-b="46">
-                <div class="bigmatch-header">
-                    <span class="badge-red">TODAY'S BIG MATCH</span>
-                    <span class="meta-info" data-role="total">실시간 집계 중</span>
-                </div>
-                <h1 class="bigmatch-title">
-                    BMW 5시리즈(G60) <span class="vs-red">VS</span> 벤츠 E클래스(W214)
-                </h1>
+            <!-- 좌측 60%: 이번 주 빅매치 (매주 월요일 KST 자동 로테이션) -->
+            {{WEEKLY_BIGMATCH_HTML}}
 
-                <!-- 대각선 분할 실사 이미지 (클릭 투표 + 스포트라이트 호버) -->
-                <div class="vs-photo-stage">
-                    <div class="vs-photo-left" data-choice="a" role="button" tabindex="0" aria-label="BMW 5시리즈에 투표하기">
-                        <img src="/assets/vs/bmw_g60.jpg" alt="BMW 5시리즈 G60">
-                        <span class="vs-click-badge">CLICK TO VOTE!</span>
-                    </div>
-                    <div class="vs-photo-right" data-choice="b" role="button" tabindex="0" aria-label="벤츠 E클래스에 투표하기">
-                        <img src="/assets/vs/benz_w214.jpg" alt="벤츠 E클래스 W214">
-                        <span class="vs-click-badge">CLICK TO VOTE!</span>
-                    </div>
-                    <div class="vs-speed-overlay"></div>
-                    <div class="vs-diagonal-slash"></div>
-                    <span class="comic-action-badge comic-hot-tag">HOT ISSUE!</span>
-                    <span class="comic-action-badge comic-vs-burst">VS!</span>
-                </div>
-
-                <!-- PC & 모바일 모두 좌우 나란히 배치되는 컴팩트 투표 버튼 -->
-                <div class="vs-compact-btns">
-                    <button type="button" class="vs-pick-btn" data-choice="a">
-                        <span class="vs-pick-name">BMW 5시리즈</span>
-                        <span class="vs-pick-sub">날카로운 주행감성</span>
-                    </button>
-                    <button type="button" class="vs-pick-btn" data-choice="b">
-                        <span class="vs-pick-name">벤츠 E클래스</span>
-                        <span class="vs-pick-sub">압도적 럭셔리 하차감</span>
-                    </button>
-                </div>
-
-                <div class="vs-gauge-labels">
-                    <span class="vs-gauge-left-label" data-role="label-a">BMW 5시리즈 54%</span>
-                    <span class="vs-gauge-right-label" data-role="label-b">벤츠 E클래스 46%</span>
-                </div>
-                <div class="vs-gauge-track">
-                    <div class="vs-gauge-fill-a" data-role="bar-a"></div>
-                    <div class="vs-gauge-fill-b" data-role="bar-b"></div>
-                </div>
-                <a href="/review/bmw-g60-vs-benz-w214.html" class="vs-review-cta">[제원·실구매가 상세 비교 보기 &rarr;]</a>
-            </div>
-
-            <!-- 우측 55%: 오늘의 핵심 자동차 뉴스 5~6건 -->
+            <!-- 우측 40%: 오늘의 핵심 자동차 뉴스 -->
             <div class="headlines-panel">
                 <div class="headlines-panel-head">
                     <span class="headlines-panel-title">TODAY'S HEADLINES</span>

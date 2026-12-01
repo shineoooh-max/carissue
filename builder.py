@@ -9,6 +9,7 @@ from datetime import datetime, timezone, timedelta
 from bs4 import BeautifulSoup
 import config
 import parser
+import generate_comic_vs
 
 KST = timezone(timedelta(hours=9))
 
@@ -27,14 +28,124 @@ def load_template(filename):
         return f.read()
 
 
+def load_matches():
+    if os.path.exists("matches.json"):
+        with open("matches.json", "r", encoding="utf-8") as f:
+            return json.load(f)
+    return []
+
+
+def get_weekly_rotation():
+    matches = load_matches()
+    if not matches:
+        return None, []
+    iso_year, iso_week, _ = get_now_kst_dt().isocalendar()
+    idx = (iso_year * 53 + iso_week) % len(matches)
+    weekly = matches[idx]
+    others = [m for i, m in enumerate(matches) if i != idx]
+    return weekly, others
+
+
+def render_match_card_html(m, is_weekly=False):
+    tag = "h1" if is_weekly else "h2"
+    card_id = ' id="today-big-match"' if is_weekly else ""
+    header_right = (
+        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'
+        '<span class="meta-info" data-role="total">실시간 집계 중</span>'
+        '<span class="weekly-badge">WEEKLY MATCH &middot; 매주 월요일 변경</span>'
+        '</div>'
+        if is_weekly
+        else '<span class="meta-info" data-role="total">실시간 집계 중</span>'
+    )
+    kicker = "TODAY'S BIG MATCH" if is_weekly else m["category"]
+    hot_tag = '<span class="comic-action-badge comic-hot-tag">HOT ISSUE!</span>' if is_weekly else ""
+    return f"""
+    <article{card_id} class="bigmatch-card" data-match-id="{m['storage_id']}" data-init-a="{m['init_a']}" data-init-b="{m['init_b']}">
+        <div class="bigmatch-header">
+            <span class="badge-red">{kicker}</span>
+            {header_right}
+        </div>
+        <{tag} class="bigmatch-title">
+            {m['title_a']} <span class="vs-red">VS</span> {m['title_b']}
+        </{tag}>
+
+        <div class="vs-poster-stage">
+            <img class="vs-comic-poster" src="/assets/vs/{m['id']}.jpg" alt="{m['title_a']} vs {m['title_b']}" loading="lazy">
+            <div class="vs-zone-left" data-choice="a" role="button" tabindex="0" aria-label="{m['short_a']}에 투표하기">
+                <span class="vs-click-badge">CLICK TO VOTE!</span>
+            </div>
+            <div class="vs-zone-right" data-choice="b" role="button" tabindex="0" aria-label="{m['short_b']}에 투표하기">
+                <span class="vs-click-badge">CLICK TO VOTE!</span>
+            </div>
+            {hot_tag}
+            <span class="comic-action-badge comic-vs-burst">VS!</span>
+        </div>
+
+        <div class="vs-compact-btns">
+            <button type="button" class="vs-pick-btn" data-choice="a">
+                <span class="vs-pick-name">{m['short_a']}</span>
+                <span class="vs-pick-sub">{m['sub_a']}</span>
+            </button>
+            <button type="button" class="vs-pick-btn" data-choice="b">
+                <span class="vs-pick-name">{m['short_b']}</span>
+                <span class="vs-pick-sub">{m['sub_b']}</span>
+            </button>
+        </div>
+
+        <div class="vs-gauge-labels">
+            <span class="vs-gauge-left-label" data-role="label-a">{m['short_a']} {m['init_a']}%</span>
+            <span class="vs-gauge-right-label" data-role="label-b">{m['short_b']} {m['init_b']}%</span>
+        </div>
+        <div class="vs-gauge-track">
+            <div class="vs-gauge-fill-a" data-role="bar-a"></div>
+            <div class="vs-gauge-fill-b" data-role="bar-b"></div>
+        </div>
+        <a href="{m['review_url']}" class="vs-review-cta">[제원·실구매가 상세 비교 보기 &rarr;]</a>
+    </article>
+    """
+
+
 def render_sidebar_widget():
-    sidebar_path = os.path.join(config.TEMPLATES_DIR, "sidebar.html")
-    if not os.path.exists(sidebar_path):
-        return ""
-    html = load_template("sidebar.html")
-    html = html.replace("{{ADSENSE_CLIENT}}", config.ADSENSE_CLIENT)
-    html = html.replace("{{AD_SLOT_SIDEBAR}}", config.AD_SLOTS["sidebar"])
-    return html
+    _, other_matches = get_weekly_rotation()
+    mini_items = ""
+    for m in other_matches:
+        mini_items += f"""
+        <div class="mini-rival-item" data-match-id="{m['storage_id']}" data-init-a="{m['init_a']}" data-init-b="{m['init_b']}">
+            <div class="mini-rival-photo">
+                <img class="vs-comic-poster" src="/assets/vs/{m['id']}.jpg" alt="{m['title_a']} vs {m['title_b']}" loading="lazy">
+                <div class="vs-zone-left" data-choice="a" role="button" tabindex="0"></div>
+                <div class="vs-zone-right" data-choice="b" role="button" tabindex="0"></div>
+                <span class="comic-action-badge comic-vs-burst" style="font-size:13px; padding:2px 7px;">VS!</span>
+            </div>
+            <div class="mini-rival-name">{m['title_a']} vs {m['title_b']}</div>
+            <div class="mini-rival-btns">
+                <button type="button" class="mini-vote-btn" data-choice="a">{m['short_a']}</button>
+                <button type="button" class="mini-vote-btn" data-choice="b">{m['short_b']}</button>
+            </div>
+            <div class="vs-gauge-track" style="height:9px;">
+                <div class="vs-gauge-fill-a" data-role="bar-a"></div>
+                <div class="vs-gauge-fill-b" data-role="bar-b"></div>
+            </div>
+        </div>
+        """
+    return f"""
+    <div class="sticky-sidebar-inner">
+        <div class="sidebar-ad-box">
+            <ins class="adsbygoogle"
+                 style="display:inline-block;width:300px;height:600px"
+                 data-ad-client="{config.ADSENSE_CLIENT}"
+                 data-ad-slot="{config.AD_SLOTS['sidebar']}"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({{}});</script>
+        </div>
+        <div class="sidebar-rival-widget">
+            <div class="sidebar-rival-head">
+                <span class="sidebar-rival-title">역대급 라이벌 투표전</span>
+                <a href="/rivals.html" class="sidebar-rival-all">전체보기 &rarr;</a>
+            </div>
+            {mini_items}
+        </div>
+    </div>
+    """
 
 
 def load_history():
@@ -536,6 +647,9 @@ def build_index_page(posts, index_tpl):
         </details>
         """
 
+    weekly_match, _ = get_weekly_rotation()
+    weekly_bigmatch_html = render_match_card_html(weekly_match, is_weekly=True) if weekly_match else ""
+
     html = index_tpl
     replacements = {
         "{{SITE_HEADER}}": load_template("header.html"),
@@ -545,6 +659,7 @@ def build_index_page(posts, index_tpl):
         "{{ADSENSE_CLIENT}}": config.ADSENSE_CLIENT,
         "{{AD_SLOT_BOTTOM}}": config.AD_SLOTS["bottom"],
         "{{AD_SLOT_SIDEBAR}}": config.AD_SLOTS["sidebar"],
+        "{{WEEKLY_BIGMATCH_HTML}}": weekly_bigmatch_html,
         "{{TOP_HEADLINES_HTML}}": top_headlines_html,
         "{{FEED_LIST_HTML}}": feed_list_html,
         "{{ARCHIVE_FEED_HTML}}": archive_feed_html,
@@ -561,6 +676,8 @@ def build_rivals_page():
     rivals_tpl_path = os.path.join(config.TEMPLATES_DIR, "rivals.html")
     if not os.path.exists(rivals_tpl_path):
         return
+    _, other_matches = get_weekly_rotation()
+    rivals_grid_html = "\n".join(render_match_card_html(m, is_weekly=False) for m in other_matches)
     html = load_template("rivals.html")
     replacements = {
         "{{SITE_HEADER}}": load_template("header.html"),
@@ -569,6 +686,7 @@ def build_rivals_page():
         "{{SITE_URL}}": config.SITE_URL,
         "{{ADSENSE_CLIENT}}": config.ADSENSE_CLIENT,
         "{{AD_SLOT_BOTTOM}}": config.AD_SLOTS["bottom"],
+        "{{RIVALS_GRID_HTML}}": rivals_grid_html,
     }
     for marker, val in replacements.items():
         html = html.replace(marker, val)
@@ -801,6 +919,7 @@ def main():
     design_only = os.environ.get("DESIGN_ONLY", "false").lower() == "true"
 
     os.makedirs(config.POSTS_DIR, exist_ok=True)
+    generate_comic_vs.ensure_all_comic_vs_images()
     article_tpl = load_template("article.html")
     index_tpl = load_template("index.html")
     new_articles = []
