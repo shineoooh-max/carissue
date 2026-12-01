@@ -70,7 +70,7 @@ def render_match_card_html(m, is_weekly=False):
         </{tag}>
 
         <div class="vs-poster-stage">
-            <img class="vs-comic-poster" src="/assets/vs/{m['id']}.jpg" alt="{m['title_a']} vs {m['title_b']}" loading="lazy">
+            <img class="vs-comic-poster" src="/assets/vs/{m['id']}.jpg?v=2" alt="{m['title_a']} vs {m['title_b']}" loading="lazy">
             <div class="vs-zone-left" data-choice="a" role="button" tabindex="0" aria-label="{m['short_a']}에 투표하기">
                 <span class="vs-click-badge">CLICK TO VOTE!</span>
             </div>
@@ -112,7 +112,7 @@ def render_sidebar_widget():
         mini_items += f"""
         <div class="mini-rival-item" data-match-id="{m['storage_id']}" data-init-a="{m['init_a']}" data-init-b="{m['init_b']}">
             <div class="mini-rival-photo">
-                <img class="vs-comic-poster" src="/assets/vs/{m['id']}.jpg" alt="{m['title_a']} vs {m['title_b']}" loading="lazy">
+                <img class="vs-comic-poster" src="/assets/vs/{m['id']}.jpg?v=2" alt="{m['title_a']} vs {m['title_b']}" loading="lazy">
                 <div class="vs-zone-left" data-choice="a" role="button" tabindex="0"></div>
                 <div class="vs-zone-right" data-choice="b" role="button" tabindex="0"></div>
                 <span class="comic-action-badge comic-vs-burst" style="font-size:13px; padding:2px 7px;">VS!</span>

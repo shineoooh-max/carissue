@@ -2070,3 +2070,115 @@ img {
     border: 2px solid var(--ink-black);
     box-shadow: 2px 2px 0 var(--ink-black);
 }
+
+/* =========================================================
+   12. UNIFIED ALL-BLACK HEADER (DESKTOP 96px / MOBILE STICKY NAV)
+   ========================================================= */
+.site-header-unified {
+    background: #111111;
+    border-bottom: 3px solid var(--marvel-red);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+.header-inner-flex {
+    max-width: 1200px;
+    margin: 0 auto;
+    min-height: 96px;
+    padding: 6px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.brand-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+}
+
+.edition-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #CCCCCC;
+    line-height: 1.1;
+    text-transform: uppercase;
+}
+
+.site-header-unified .masthead-logo-img {
+    height: 78px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+}
+
+.site-header-unified .sticky-nav-bar {
+    position: static;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.site-header-unified .masthead-nav {
+    padding: 0;
+    gap: 20px;
+}
+
+/* 모바일(<=768px): 올블랙 로고 영역은 스크롤, 하단 블랙 카테고리 바만 Sticky 고정 */
+@media (max-width: 768px) {
+    .site-header-unified,
+    .header-inner-flex {
+        display: contents;
+    }
+
+    .brand-stack {
+        background: #111111;
+        width: 100%;
+        padding: 12px 16px 8px;
+        align-items: center;
+        text-align: center;
+        gap: 4px;
+    }
+
+    .brand-stack .masthead-logo {
+        order: 1;
+    }
+
+    .brand-stack .edition-kicker {
+        order: 2;
+        font-size: 9px;
+        letter-spacing: 1.4px;
+        color: #FFFFFF;
+        background: transparent;
+        padding: 0;
+        border: none;
+    }
+
+    .site-header-unified .masthead-logo-img {
+        height: 82px;
+        width: auto;
+    }
+
+    .site-header-unified .sticky-nav-bar {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        width: 100%;
+        background: #111111;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        border-bottom: 3px solid var(--marvel-red);
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    .site-header-unified .masthead-nav {
+        padding: 8px 12px;
+        justify-content: center;
+        gap: 10px;
+    }
+}
