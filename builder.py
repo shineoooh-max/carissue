@@ -344,44 +344,27 @@ def build_index_page(posts, index_tpl):
                 return u
         return "/assets/logo.png"
 
-    top_hero = posts[0]
-    sub_heroes = posts[1:5]
-    remaining_posts = posts[5:]
+    top_headlines = posts[:6]
+    main_feed_posts = posts[:20]
+    archive_posts = posts[20:]
 
-    top_hero_html = f"""
-    <a href="/posts/{top_hero['id']}.html" class="hero-split">
-        <div class="hero-split-img">
-            <img src="{get_thumb(top_hero)}" alt="{escape(top_hero['title'])}" referrerpolicy="no-referrer">
-        </div>
-        <div class="hero-split-body">
-            <div class="hero-kicker">
-                <span class="badge-red">{top_hero.get('category', '국내 이슈')}</span>
-                <span class="top-story-tag">EXCLUSIVE &middot; TOP STORY</span>
+    top_headlines_html = ""
+    for hp in top_headlines:
+        top_headlines_html += f"""
+        <a href="/posts/{hp['id']}.html" class="headline-row">
+            <div class="headline-thumb">
+                <img src="{get_thumb(hp)}" alt="{escape(hp['title'])}" referrerpolicy="no-referrer" loading="lazy">
             </div>
-            <h1>{top_hero['title']}</h1>
-            <p>{top_hero.get('subtitle', '')}</p>
-            <span class="meta-info">{top_hero.get('date', '')} &bull; CARISSUE 편집국</span>
-        </div>
-    </a>
-    """
-
-    sub_heroes_html = ""
-    for sh in sub_heroes:
-        sub_heroes_html += f"""
-        <a href="/posts/{sh['id']}.html" class="sub-card">
-            <div class="sub-card-img">
-                <img src="{get_thumb(sh)}" alt="{escape(sh['title'])}" referrerpolicy="no-referrer" loading="lazy">
-            </div>
-            <div class="sub-card-body">
-                <span class="badge-red">{sh.get('category', '글로벌 뉴스')}</span>
-                <h3>{sh['title']}</h3>
-                <span class="meta-info">{sh.get('date', '')}</span>
+            <div class="headline-body">
+                <span class="badge-red">{hp.get('category', '국내 이슈')}</span>
+                <h3>{hp['title']}</h3>
+                <span class="meta-info">{hp.get('date', '')}</span>
             </div>
         </a>
         """
 
     feed_list_html = ""
-    for lp in remaining_posts:
+    for lp in main_feed_posts:
         feed_list_html += f"""
         <a href="/posts/{lp['id']}.html" class="feed-item">
             <div class="feed-thumb">
@@ -396,6 +379,28 @@ def build_index_page(posts, index_tpl):
         </a>
         """
 
+    archive_feed_html = ""
+    if archive_posts:
+        archive_rows = ""
+        for ap in archive_posts:
+            archive_rows += f"""
+            <a href="/posts/{ap['id']}.html" class="archive-link-row">
+                <span>{ap['title']}</span>
+                <span class="meta-info">{ap.get('date', '')}</span>
+            </a>
+            """
+        archive_feed_html = f"""
+        <details class="archive-accordion">
+            <summary>
+                <span>지난 뉴스 더보기 ({len(archive_posts)}건)</span>
+                <span>&#9660;</span>
+            </summary>
+            <div class="archive-list">
+                {archive_rows}
+            </div>
+        </details>
+        """
+
     html = index_tpl
     replacements = {
         "{{SITE_HEADER}}": load_template("header.html"),
@@ -404,9 +409,9 @@ def build_index_page(posts, index_tpl):
         "{{ADSENSE_CLIENT}}": config.ADSENSE_CLIENT,
         "{{AD_SLOT_BOTTOM}}": config.AD_SLOTS["bottom"],
         "{{AD_SLOT_SIDEBAR}}": config.AD_SLOTS["sidebar"],
-        "{{TOP_HERO_HTML}}": top_hero_html,
-        "{{SUB_HEROES_HTML}}": sub_heroes_html,
+        "{{TOP_HEADLINES_HTML}}": top_headlines_html,
         "{{FEED_LIST_HTML}}": feed_list_html,
+        "{{ARCHIVE_FEED_HTML}}": archive_feed_html,
     }
 
     for marker, val in replacements.items():
@@ -416,10 +421,29 @@ def build_index_page(posts, index_tpl):
         f.write(html)
 
 
+def build_rivals_page():
+    rivals_tpl_path = os.path.join(config.TEMPLATES_DIR, "rivals.html")
+    if not os.path.exists(rivals_tpl_path):
+        return
+    html = load_template("rivals.html")
+    replacements = {
+        "{{SITE_HEADER}}": load_template("header.html"),
+        "{{SITE_FOOTER}}": load_template("footer.html"),
+        "{{SITE_URL}}": config.SITE_URL,
+        "{{ADSENSE_CLIENT}}": config.ADSENSE_CLIENT,
+        "{{AD_SLOT_BOTTOM}}": config.AD_SLOTS["bottom"],
+    }
+    for marker, val in replacements.items():
+        html = html.replace(marker, val)
+    with open("rivals.html", "w", encoding="utf-8") as f:
+        f.write(html)
+
+
 def update_sitemap(posts):
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     static_pages = [
         ("", "1.0"),
+        ("rivals.html", "0.9"),
         ("about.html", "0.7"),
         ("privacy.html", "0.5"),
         ("terms.html", "0.5"),
@@ -654,6 +678,7 @@ def main():
             build_article_page(p, all_posts, article_tpl)
 
     build_index_page(all_posts, index_tpl)
+    build_rivals_page()
     update_sitemap(all_posts)
     print(">>> [완료] 새 템플릿 기반 전체 페이지 및 sitemap.xml 빌드가 완료되었습니다.")
 

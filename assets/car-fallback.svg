@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <pattern id="halftone" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.4" fill="#111111" fill-opacity="0.14"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="#F6F4EF"/>
+  <rect width="640" height="360" fill="url(#halftone)"/>
+  <!-- Comic speed lines -->
+  <polygon points="0,30 220,90 0,110" fill="#FFD400" fill-opacity="0.55"/>
+  <polygon points="640,40 410,115 640,130" fill="#E23636" fill-opacity="0.22"/>
+  <line x1="20" y1="295" x2="620" y2="295" stroke="#111111" stroke-width="5"/>
+  <!-- Stylized Comic Car Silhouette -->
+  <g transform="translate(80, 120)">
+    <path d="M40 120 L70 65 Q100 30 175 28 L315 28 Q375 30 415 68 L462 92 Q480 102 480 124 L480 150 L25 150 L25 130 Z" fill="#E23636" stroke="#111111" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M115 72 L155 42 L295 42 L355 72 Z" fill="#111111"/>
+    <path d="M126 68 L160 48 L220 48 L220 68 Z" fill="#F6F4EF" fill-opacity="0.75"/>
+    <path d="M235 48 L292 48 L338 68 L235 68 Z" fill="#F6F4EF" fill-opacity="0.75"/>
+    <!-- Headlight & Accent -->
+    <polygon points="440,94 476,102 474,116 436,112" fill="#FFD400" stroke="#111111" stroke-width="3"/>
+    <!-- Wheels -->
+    <circle cx="120" cy="150" r="36" fill="#111111" stroke="#F6F4EF" stroke-width="4"/>
+    <circle cx="120" cy="150" r="16" fill="#FFD400" stroke="#111111" stroke-width="3"/>
+    <circle cx="380" cy="150" r="36" fill="#111111" stroke="#F6F4EF" stroke-width="4"/>
+    <circle cx="380" cy="150" r="16" fill="#FFD400" stroke="#111111" stroke-width="3"/>
+  </g>
+</svg>

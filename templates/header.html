@@ -1,13 +1,8 @@
 <header class="site-header">
     <div class="masthead-wrap">
-        <div class="masthead-top-bar">
-            <span>VOL. 2026 &middot; SEOUL, KOREA</span>
-            <span class="masthead-edition-tag">AUTOMOTIVE RIVAL VS ARENA</span>
-            <span id="mastheadDate">2026 EDITION</span>
-        </div>
         <div class="masthead-brand">
             <a href="/" class="masthead-logo" aria-label="CARISSUE VS ARENA 홈">
-                <img src="/assets/logo.svg?v=1" alt="CARISSUE VS ARENA" class="masthead-logo-svg">
+                <img src="/assets/logo.svg?v=2" alt="CARISSUE VS ARENA" class="masthead-logo-svg">
             </a>
             <div class="masthead-subbar">
                 <span class="dot">&#9733;</span>
@@ -17,21 +12,8 @@
         </div>
         <nav class="masthead-nav" aria-label="카테고리 메뉴">
             <a href="/#today-big-match" class="nav-item">오늘의 빅매치</a>
-            <a href="/#rival-arena" class="nav-item">역대급 라이벌전</a>
+            <a href="/rivals.html" class="nav-item nav-item-highlight">역대급 라이벌전</a>
             <a href="/#daily-auto-news" class="nav-item">DAILY AUTO NEWS</a>
-            <a href="/about.html" class="nav-item">편집국 소개</a>
         </nav>
     </div>
-    <script>
-        (function() {
-            var el = document.getElementById('mastheadDate');
-            if (!el) return;
-            var d = new Date();
-            var days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-            var y = d.getFullYear();
-            var m = String(d.getMonth() + 1).padStart(2, '0');
-            var day = String(d.getDate()).padStart(2, '0');
-            el.textContent = y + '.' + m + '.' + day + ' (' + days[d.getDay()] + ')';
-        })();
-    </script>
 </header>

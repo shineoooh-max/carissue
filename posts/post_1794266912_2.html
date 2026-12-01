@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>운전석의 종말을 고하다… 테슬라 완전 무인 로보택시 ‘사이버캡’, 국내 첫 상륙 - CARISSUE</title>
     <meta name="description" content="스티어링 휠과 페달을 지운 미래 모빌리티의 실체, 오는 12일부터 스타필드 안성서 특별 공개">
-    <link rel="icon" href="/assets/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="/assets/favicon.ico" type="image/x-icon">
     <link rel="canonical" href="https://carissue.koo1000.com/posts/post_1794266912_2.html">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="CARISSUE">
@@ -15,6 +16,8 @@
     <meta property="og:image" content="https://cdn.autoherald.co.kr/news/thumbnail/202611/62144_120079_242_v150.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+    <link rel="stylesheet" href="/assets/style.css?v=4">
     <script type="application/ld+json">
     {
   "@context": "https://schema.org",
@@ -43,326 +46,24 @@
 }
     </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4793184080983542" crossorigin="anonymous"></script>
-    <style>
-        :root {
-            --bg-dark: #111215;
-            --accent-red: #e11d48;
-            --accent-gold: #d97706;
-            --text-main: #18181b;
-            --text-body: #27272a;
-            --text-sub: #52525b;
-            --border: #e4e4e7;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
-            color: var(--text-main);
-            background: #ffffff;
-            line-height: 1.6;
-            letter-spacing: -0.02em;
-        }
-        a { color: inherit; text-decoration: none; }
-        img { max-width: 100%; height: auto; display: block; }
-
-        /* 다크 매거진 헤더 */
-        .site-header {
-            background: var(--bg-dark);
-            border-bottom: 2px solid var(--accent-red);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-        .header-inner {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 8px 20px;
-            min-height: 60px;
-        }
-        .logo img {
-            height: 44px;
-            width: auto;
-            object-fit: contain;
-        }
-        @media (max-width: 600px) {
-            .logo img { height: 36px; }
-        }
-        .logo-text {
-            font-size: 24px;
-            font-weight: 900;
-            letter-spacing: 0.04em;
-            color: #ffffff;
-        }
-        .logo-text span { color: var(--accent-red); }
-        .main-nav { display: flex; align-items: center; gap: 24px; }
-        .nav-item { color: #e4e4e7; font-size: 15px; font-weight: 700; }
-        .nav-item:hover { color: var(--accent-gold); }
-
-        /* 기사 레이아웃 */
-        .post-layout {
-            max-width: 1200px;
-            margin: 36px auto;
-            padding: 0 20px;
-            display: grid;
-            grid-template-columns: 1fr 300px;
-            gap: 44px;
-        }
-        @media (max-width: 920px) {
-            .post-layout { grid-template-columns: 1fr; }
-            .sidebar-wrap { display: none; }
-        }
-
-        /* 기사 헤더 타이포그래피 위계 */
-        .badge-red {
-            display: inline-block;
-            background: var(--accent-red);
-            color: #fff;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 3px 10px;
-            border-radius: 3px;
-            margin-bottom: 14px;
-        }
-        .post-title {
-            font-size: 32px;
-            font-weight: 800;
-            line-height: 1.32;
-            color: var(--text-main);
-            margin-bottom: 14px;
-            word-break: keep-all;
-        }
-        @media (max-width: 600px) {
-            .post-title { font-size: 25px; }
-        }
-        .post-sub {
-            font-size: 18px;
-            font-weight: 400;
-            line-height: 1.55;
-            color: var(--text-sub);
-            margin-bottom: 20px;
-            word-break: keep-all;
-        }
-        .post-meta {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-            padding: 12px 0;
-            margin-bottom: 28px;
-            font-size: 13px;
-            color: #71717a;
-        }
-        .share-btn {
-            background: #f4f4f5;
-            border: 1px solid #d4d4d8;
-            padding: 5px 14px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            color: var(--text-main);
-        }
-        .share-btn:hover { background: #e4e4e7; }
-
-        /* 대표 이미지 */
-        .featured-img-wrap {
-            margin-bottom: 32px;
-            border-radius: 8px;
-            overflow: hidden;
-            background: #ffffff; /* 기존 #f4f4f5 에서 여기만 변경 */
-        }
-        .featured-img-wrap img { width: 100%; height: auto; }
-
-        /* 본문 가독성 스타일 (17px 고정, 한 템포 호흡) */
-        .post-content {
-            font-size: 17px;
-            font-weight: 400;
-            line-height: 1.85;
-            color: var(--text-body);
-            margin-bottom: 40px;
-        }
-        .post-content p {
-            font-size: 17px !important;
-            font-weight: 400 !important;
-            margin-bottom: 22px;
-            word-break: keep-all;
-        }
-        .post-content h3 {
-            font-size: 21px;
-            font-weight: 800;
-            line-height: 1.4;
-            color: var(--text-main);
-            margin: 38px 0 16px;
-            padding-left: 12px;
-            border-left: 4px solid var(--accent-red);
-            word-break: keep-all;
-        }
-        .content-img {
-            margin: 26px 0 30px;
-            border-radius: 6px;
-            overflow: hidden;
-            background: #ffffff; /* 기존 #f4f4f5 에서 여기만 변경 */
-        }
-        .content-img img { width: 100%; height: auto; }
-
-        .ad-in-article { margin: 34px 0; text-align: center; }
-        .ad-bottom { margin: 40px 0; }
-        .ad-multiplex { margin: 36px 0; }
-
-        .copyright-notice {
-            font-size: 12px;
-            color: #71717a;
-            line-height: 1.6;
-            background: #fafafa;
-            border: 1px solid #f4f4f5;
-            border-radius: 6px;
-            padding: 12px 16px;
-            margin: 36px 0 24px;
-        }
-
-        /* 추천 기사 */
-        .related-wrap {
-            margin-top: 44px;
-            border-top: 2px solid var(--bg-dark);
-            padding-top: 24px;
-        }
-        .related-title {
-            font-size: 19px;
-            font-weight: 800;
-            margin-bottom: 20px;
-        }
-        .related-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-        }
-        @media (max-width: 640px) {
-            .related-grid { grid-template-columns: 1fr; }
-        }
-        .rel-card { display: block; }
-        .rel-thumb {
-            border-radius: 6px;
-            overflow: hidden;
-            aspect-ratio: 16 / 10;
-            margin-bottom: 10px;
-            background: #f4f4f5;
-        }
-        .rel-thumb img { width: 100%; height: 100%; object-fit: cover; }
-        .rel-title {
-            font-size: 15px;
-            font-weight: 700;
-            line-height: 1.42;
-            color: var(--text-main);
-        }
-        .rel-card:hover .rel-title { color: var(--accent-red); }
-
-        .sidebar-sticky {
-            position: sticky;
-            top: 84px;
-            width: 300px;
-            height: 600px;
-        }
-
-        /* 공유 모달 */
-        .share-modal {
-            display: none;
-            position: fixed;
-            z-index: 9999;
-            left: 0; top: 0;
-            width: 100%; height: 100%;
-            background: rgba(0,0,0,0.65);
-            align-items: center;
-            justify-content: center;
-        }
-        .share-modal-content {
-            background: #fff;
-            width: 90%;
-            max-width: 360px;
-            border-radius: 12px;
-            padding: 24px;
-            text-align: center;
-        }
-        .share-title { font-size: 18px; font-weight: 800; margin-bottom: 18px; }
-        .share-btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
-        .share-act-btn {
-            border: 1px solid #d4d4d8;
-            background: #fafafa;
-            border-radius: 8px;
-            padding: 12px 0;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .share-act-btn:hover { background: #f4f4f5; }
-        .share-close-btn {
-            background: var(--bg-dark);
-            color: #fff;
-            border: none;
-            padding: 10px 0;
-            width: 100%;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 700;
-        }
-
-        /* 다크 푸터 */
-        .site-footer {
-            background: var(--bg-dark);
-            color: #a1a1aa;
-            padding: 40px 20px;
-            margin-top: 70px;
-            text-align: center;
-            border-top: 3px solid var(--accent-gold);
-        }
-        .footer-inner { max-width: 1200px; margin: 0 auto; }
-        .footer-links { font-size: 14px; margin-bottom: 14px; }
-        .footer-links a { color: #e4e4e7; margin: 0 8px; }
-        .footer-links a:hover { color: var(--accent-gold); }
-        .copyright { font-size: 13px; color: #71717a; }
-
-        /* 상단 핵심 요약 박스 (왼쪽 이어지는 빨간 세로 라인) */
-        .article-summary-box {
-            border-left: 3px solid #e11d48;
-            padding: 4px 0 4px 16px;
-            margin: 0 0 32px 0;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .summary-line {
-            font-size: 17px;
-            font-weight: 700;
-            color: #111827;
-            line-height: 1.45;
-            letter-spacing: -0.02em;
-        }
-
-        /* 추천 뉴스 3칸 x 2줄 (총 6개) 그리드 */
-        .related-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px 16px;
-        }
-        @media (max-width: 768px) {
-            .related-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-    </style>
 </head>
 <body>
     <header class="site-header">
-    <div class="header-inner" style="padding: 4px 20px; min-height: 62px;">
-        <a href="/" class="logo" style="display: flex; align-items: center;">
-            <img src="/assets/logo.png?v=3" alt="CARISSUE" style="height: 52px; width: auto; object-fit: contain;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-            <div class="logo-text" style="display: none;">CAR<span>ISSUE</span></div>
-        </a>
-        <nav class="main-nav">
-            <a href="/" class="nav-item">최신뉴스</a>
-            <a href="/about.html" class="nav-item">소개</a>
+    <div class="masthead-wrap">
+        <div class="masthead-brand">
+            <a href="/" class="masthead-logo" aria-label="CARISSUE VS ARENA 홈">
+                <img src="/assets/logo.svg?v=2" alt="CARISSUE VS ARENA" class="masthead-logo-svg">
+            </a>
+            <div class="masthead-subbar">
+                <span class="dot">&#9733;</span>
+                <span>SPECIAL AUTOMOTIVE EDITION</span>
+                <span class="dot">&#9733;</span>
+            </div>
+        </div>
+        <nav class="masthead-nav" aria-label="카테고리 메뉴">
+            <a href="/#today-big-match" class="nav-item">오늘의 빅매치</a>
+            <a href="/rivals.html" class="nav-item nav-item-highlight">역대급 라이벌전</a>
+            <a href="/#daily-auto-news" class="nav-item">DAILY AUTO NEWS</a>
         </nav>
     </div>
 </header>
@@ -370,13 +71,15 @@
 
     <div class="post-layout">
         <main class="post-main">
-            <span class="badge-red">국내 이슈</span>
+            <div class="post-kicker-row">
+                <span class="badge-red">국내 이슈</span>
+            </div>
             <h1 class="post-title">운전석의 종말을 고하다… 테슬라 완전 무인 로보택시 ‘사이버캡’, 국내 첫 상륙</h1>
             <div class="post-sub">스티어링 휠과 페달을 지운 미래 모빌리티의 실체, 오는 12일부터 스타필드 안성서 특별 공개</div>
 
             <div class="post-meta">
                 <span>발행: 2026-11-10 | CARISSUE 편집국</span>
-                <button type="button" class="share-btn" id="openShareModalBtn">공유</button>
+                <button type="button" class="share-btn" id="openShareModalBtn">기사 공유</button>
             </div>
 
             
@@ -403,15 +106,46 @@
 자동차 역사 130여 년 동안 인간과 기계를 이어주던 가장 본질적인 인터페이스, '스티어링 휠'과 '페달'이 마침내 사라졌습니다. 테슬라가 그리는 완전 자율주행의 결정체, 전용 로보택시 '사이버캡(Cybercab)'이 국내 무대에 처음으로 모습을 드러냅니다. 테슬라코리아는 오는 12일부터 15일까지 나흘간 경기도 안성시에 위치한 스타필드 안성 1층 그랜드아트리움에서 사이버캡 특별 공개 전시를 개최한다고 밝혔습니다. 글로벌 공개 직후부터 미래 모빌리티의 향방을 두고 뜨거운 논쟁을 불러일으켰던 화제의 중심이 드디어 한국 소비자들의 눈앞에 실물로 서게 됩니다.</p>
 <p>극단적 미니멀리즘과 공기역학… ‘오직 탑승객’만을 위한 공간 혁신
 사이버캡의 정체성은 철저하게 ‘운전’이 아닌 ‘이동’ 그 자체에 맞춰져 있습니다. 외관은 공기역학적 효율을 극대화한 유려한 패스트백 실루엣과 하늘을 향해 드라마틱하게 열리는 도어를 적용해 시각적 충격을 선사합니다. 실내로 들어서면 그 이질감은 극에 달합니다. 통상적인 계기판이나 변속 레버, 방향지시등은 물론 운전석과 조수석의 구분조차 지웠습니다. 오직 성인 두 명을 위한 안락한 라운지형 시트와 센터를 차지한 거대한 디스플레이만이 존재할 뿐입니다. 인간이 차량 통제의 주도권을 완전히 내려놓았을 때 자동차의 실내가 어떤 공간으로 진화할 수 있는지를 명확히 웅변합니다.</p>
-<div class="ad-in-article">
-<ins class="adsbygoogle" data-ad-client="ca-pub-4793184080983542" data-ad-format="fluid" data-ad-layout="in-article" data-ad-slot="4181249863" style="display:block; text-align:center;"></ins>
-<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-</div>
+
+        <div class="ad-in-article" style="margin: 28px 0; padding: 12px 14px 16px; background: #EDEAE1; border: 1px solid rgba(17,17,17,0.18); text-align: center;">
+            <span class="ad-label" style="display:block; font-size:10px; font-weight:800; letter-spacing:0.16em; color:#55534E; margin-bottom:10px; padding-bottom:6px; border-bottom:1px dotted rgba(17,17,17,0.18);">ADVERTISEMENT</span>
+            <ins class="adsbygoogle"
+                 style="display:block; text-align:center;"
+                 data-ad-layout="in-article"
+                 data-ad-format="fluid"
+                 data-ad-client="ca-pub-4793184080983542"
+                 data-ad-slot="4181249863"></ins>
+            <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>
+        
 <p>‘자가용’에서 ‘서비스’로, 테슬라가 그리는 로보택시의 청사진
 사이버캡은 단순한 신형 전기차 콘셉트가 아닙니다. 개인이 차를 소유하고 직접 운전하는 시대에서, 고도화된 자율주행 네트워크가 승객을 실어나르는 '서비스형 모빌리티(MaaS)'로의 거대한 전환을 상징하는 모델입니다. 테슬라가 수년간 축적해 온 인공지능(AI)과 비전 기반 FSD(Full Self-Driving) 기술이 어디를 지향하고 있는지를 보여주는 실체적 증거이기도 합니다. 자동차 제조업체를 넘어 AI 및 로보틱스 기업으로 도약하려는 일론 머스크의 미래 전략이 이 은빛 2인승 모빌리티 안에 온전히 응축되어 있습니다.</p>
 <p>스타필드 안성에서 나흘간 전시… 관람 전 체크포인트
 이번 전시는 미래 기술을 직관할 수 있는 귀중한 기회이지만, 관람객들이 사전에 인지해야 할 몇 가지 사항이 있습니다. 사이버캡은 현재 국내 판매용 차량이 아니며, 도로 주행이나 자율주행 시승 프로그램 없이 순수 정적 전시(Static Display) 형태로만 진행됩니다. 또한 현장 안전과 원활한 운영을 위해 관람객이 대거 몰릴 경우 대기열 입장이 조기 마감되거나, 차량 내부 착석이 제한될 수 있습니다. 비록 달리는 모습은 볼 수 없지만, 자동차의 정의가 송두리째 뒤바뀌는 역사적 분기점을 직접 목격하고 싶은 마니아들에게 이번 전시는 놓칠 수 없는 특별한 순간이 될 것입니다.</p>
             </article>
+
+            <!-- 마블 스탬프 스타일 독자 투표 위젯 (localStorage) -->
+            <section class="poll-widget" id="readerPollWidget" data-post-id="post_1794266912_2" aria-label="독자 투표">
+                <div class="poll-header">
+                    <span class="poll-kicker">DAILY BUGLE READER POLL</span>
+                    <span class="poll-total" id="pollTotalText">독자 의견 집계 중</span>
+                </div>
+                <h2 class="poll-question">이 차, 독자님의 선택은?</h2>
+                <div class="poll-options">
+                    <button type="button" class="poll-btn" data-choice="buy">
+                        <span class="poll-stamp">STAMPED!</span>
+                        <span class="poll-btn-label">[👍 당장 계약한다]</span>
+                        <div class="poll-bar-wrap"><div class="poll-bar-fill" id="pollBarBuy"></div></div>
+                        <span class="poll-stat" id="pollStatBuy">0% (0표)</span>
+                    </button>
+                    <button type="button" class="poll-btn" data-choice="pass">
+                        <span class="poll-stamp">STAMPED!</span>
+                        <span class="poll-btn-label">[👎 이 돈이면 다른 차 산다]</span>
+                        <div class="poll-bar-wrap"><div class="poll-bar-fill" id="pollBarPass"></div></div>
+                        <span class="poll-stat" id="pollStatPass">0% (0표)</span>
+                    </button>
+                </div>
+            </section>
 
             
     <div class="copyright-notice">
@@ -419,7 +153,9 @@
     </div>
     
 
+            <!-- 기사 하단 광고: bottom -> multiplex 순서 -->
             <div class="ad-bottom">
+                <span class="ad-label">ADVERTISEMENT</span>
                 <ins class="adsbygoogle"
                      style="display:block"
                      data-ad-client="ca-pub-4793184080983542"
@@ -430,6 +166,7 @@
             </div>
 
             <div class="ad-multiplex">
+                <span class="ad-label">ADVERTISEMENT</span>
                 <ins class="adsbygoogle"
                      style="display:block"
                      data-ad-format="autorelaxed"
@@ -442,34 +179,34 @@
                 <div class="related-title">CARISSUE 주요 추천 뉴스</div>
                 <div class="related-grid">
                     
-        <a href="/posts/post_1794698702_4.html" class="rel-card">
-            <div class="rel-thumb"><img src="https://cdn.carguy.kr/news/photo/202611/62376_87896_4915.jpg" alt="성수동 물들인 쿠페형 전기 SUV, 폭스바겐 ID.5 특별 전시" referrerpolicy="no-referrer" loading="lazy"></div>
-            <div class="rel-title">성수동 물들인 쿠페형 전기 SUV, 폭스바겐 ID.5 특별 전시</div>
+        <a href="/posts/post_1796033214_2.html" class="rel-card">
+            <div class="rel-thumb"><img src="https://cdn.motor1.com/images/mgl/L3xBz3/s3/tesla-canada.jpg" alt="테슬라, 캐나다 중국산 전기차 수입 쿼터 90% 독식" referrerpolicy="no-referrer" loading="lazy"></div>
+            <div class="rel-title">테슬라, 캐나다 중국산 전기차 수입 쿼터 90% 독식</div>
         </a>
         
-        <a href="/posts/post_1794698684_3.html" class="rel-card">
-            <div class="rel-thumb"><img src="https://cdn.motorgraph.com/news/photo/202611/44945_215366_4555.jpg" alt="왕좌 굳힌 BMW 5시리즈, 누적 2만 대 넘어서며 수입차 1위 질주" referrerpolicy="no-referrer" loading="lazy"></div>
-            <div class="rel-title">왕좌 굳힌 BMW 5시리즈, 누적 2만 대 넘어서며 수입차 1위 질주</div>
+        <a href="/posts/post_1796033200_1.html" class="rel-card">
+            <div class="rel-thumb"><img src="https://cdn.motor1.com/images/mgl/3W4L7Y/s3/2025-volkswagen-jetta.jpg" alt="폭스바겐의 미국 대개편, 제타는 살아남을까" referrerpolicy="no-referrer" loading="lazy"></div>
+            <div class="rel-title">폭스바겐의 미국 대개편, 제타는 살아남을까</div>
         </a>
         
-        <a href="/posts/post_1794698667_2.html" class="rel-card">
-            <div class="rel-thumb"><img src="https://cdn.motorgraph.com/news/photo/202611/44937_215344_2330.jpg" alt="오픈에어링의 혁신, 람보르기니 가야르도 스파이더가 남긴 유산" referrerpolicy="no-referrer" loading="lazy"></div>
-            <div class="rel-title">오픈에어링의 혁신, 람보르기니 가야르도 스파이더가 남긴 유산</div>
+        <a href="/posts/post_1796033183_0.html" class="rel-card">
+            <div class="rel-thumb"><img src="https://www.carscoops.com/img/gallery/toyota-teases-range-extended-highlander-packed-with-chinese-tech/l-intro-1796031903.jpg" alt="토요타, 화웨이·CATL 품은 첫 EREV &#x27;하이랜더 9X&#x27; 티저 공개" referrerpolicy="no-referrer" loading="lazy"></div>
+            <div class="rel-title">토요타, 화웨이·CATL 품은 첫 EREV '하이랜더 9X' 티저 공개</div>
         </a>
         
-        <a href="/posts/post_1794698651_1.html" class="rel-card">
-            <div class="rel-thumb"><img src="https://cdn.autoherald.co.kr/news/thumbnail/202611/62172_120178_3534_v150.jpg" alt="&quot;쇼는 필요 없다&quot;… 포르쉐 CEO, &#x27;공중부양&#x27; 테슬라 로드스터에 일침" referrerpolicy="no-referrer" loading="lazy"></div>
-            <div class="rel-title">"쇼는 필요 없다"… 포르쉐 CEO, '공중부양' 테슬라 로드스터에 일침</div>
+        <a href="/posts/post_1795995215_2.html" class="rel-card">
+            <div class="rel-thumb"><img src="https://cdn.carguy.kr/news/photo/202611/62460_88251_3252.jpg" alt="현대차, 차세대 소형 전기 SUV ‘머큐리 콘셉트’ 공개" referrerpolicy="no-referrer" loading="lazy"></div>
+            <div class="rel-title">현대차, 차세대 소형 전기 SUV ‘머큐리 콘셉트’ 공개</div>
         </a>
         
-        <a href="/posts/post_1794698634_0.html" class="rel-card">
-            <div class="rel-thumb"><img src="https://cdn.autoherald.co.kr/news/thumbnail/202611/62191_120241_4049_v150.jpg" alt="저가 공세 넘어 프리미엄까지… 중국산 EV 공습 속 K-전기차가 던져야 할 승부수" referrerpolicy="no-referrer" loading="lazy"></div>
-            <div class="rel-title">저가 공세 넘어 프리미엄까지… 중국산 EV 공습 속 K-전기차가 던져야 할 승부수</div>
+        <a href="/posts/post_1795995171_1.html" class="rel-card">
+            <div class="rel-thumb"><img src="https://cdn.motorgraph.com/news/photo/202611/45036_215701_5713.jpg" alt="BYD, 9분 완충 플래그십 MPV &#x27;웨일&#x27; 세계 최초 공개" referrerpolicy="no-referrer" loading="lazy"></div>
+            <div class="rel-title">BYD, 9분 완충 플래그십 MPV '웨일' 세계 최초 공개</div>
         </a>
         
-        <a href="/posts/post_1794648757_2.html" class="rel-card">
-            <div class="rel-thumb"><img src="https://hips.hearstapps.com/hmg-prod/images/440b2f01-6da7-469b-8526-5c044ad39435.jpg?crop=0.546xw:0.409xh;0.05xw,0.48xh&resize=1200:*" alt="1064마력으로 일상을 삼키다, 애스턴마틴 발할라" referrerpolicy="no-referrer" loading="lazy"></div>
-            <div class="rel-title">1064마력으로 일상을 삼키다, 애스턴마틴 발할라</div>
+        <a href="/posts/post_1795995116_0.html" class="rel-card">
+            <div class="rel-thumb"><img src="https://cdn.autoherald.co.kr/news/photo/202611/62322_120578_205.jpg" alt="사막 위에서 완성된 40년의 품질, 현대차그룹 캘리포니아 시험장 3540만km 대기록" referrerpolicy="no-referrer" loading="lazy"></div>
+            <div class="rel-title">사막 위에서 완성된 40년의 품질, 현대차그룹 캘리포니아 시험장 3540만km 대기록</div>
         </a>
         
                 </div>
@@ -478,6 +215,7 @@
 
         <aside class="sidebar-wrap">
             <div class="sidebar-sticky">
+                <span class="ad-label">ADVERTISEMENT</span>
                 <ins class="adsbygoogle"
                      style="display:inline-block;width:300px;height:600px"
                      data-ad-client="ca-pub-4793184080983542"
@@ -501,6 +239,7 @@
 
     <footer class="site-footer">
     <div class="footer-inner">
+        <div class="footer-brand">CAR<span>ISSUE</span></div>
         <div class="footer-links">
             <a href="/about.html">About Us</a> &bull;
             <a href="/privacy.html">개인정보처리방침</a> &bull;
@@ -549,6 +288,58 @@
                     prompt('아래 URL을 복사하세요:', pageUrl);
                 });
             });
+
+            // 마블 스탬프 독자 투표 위젯 (localStorage)
+            const pollWidget = document.getElementById('readerPollWidget');
+            if (pollWidget) {
+                const postId = pollWidget.getAttribute('data-post-id') || window.location.pathname;
+                const storageKey = 'carissue_poll_' + postId;
+                const btns = pollWidget.querySelectorAll('.poll-btn');
+                const barBuy = document.getElementById('pollBarBuy');
+                const barPass = document.getElementById('pollBarPass');
+                const statBuy = document.getElementById('pollStatBuy');
+                const statPass = document.getElementById('pollStatPass');
+                const totalText = document.getElementById('pollTotalText');
+
+                let state = { buy: 0, pass: 0, voted: null };
+                try {
+                    const saved = JSON.parse(localStorage.getItem(storageKey));
+                    if (saved && typeof saved.buy === 'number' && typeof saved.pass === 'number') {
+                        state = saved;
+                    }
+                } catch (e) {}
+
+                function renderPoll() {
+                    const total = state.buy + state.pass;
+                    const buyPct = total > 0 ? Math.round((state.buy / total) * 100) : 0;
+                    const passPct = total > 0 ? 100 - buyPct : 0;
+                    barBuy.style.width = buyPct + '%';
+                    barPass.style.width = passPct + '%';
+                    statBuy.textContent = buyPct + '% (' + state.buy + '표)';
+                    statPass.textContent = passPct + '% (' + state.pass + '표)';
+                    totalText.textContent = total > 0 ? ('총 ' + total + '명 참여') : '첫 번째로 스탬프를 찍어보세요!';
+                    btns.forEach(function(b) {
+                        b.classList.toggle('selected', b.getAttribute('data-choice') === state.voted);
+                    });
+                }
+
+                btns.forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        const choice = btn.getAttribute('data-choice');
+                        if (state.voted === choice) return;
+                        if (state.voted === 'buy' && state.buy > 0) state.buy -= 1;
+                        if (state.voted === 'pass' && state.pass > 0) state.pass -= 1;
+                        state[choice] = (state[choice] || 0) + 1;
+                        state.voted = choice;
+                        try {
+                            localStorage.setItem(storageKey, JSON.stringify(state));
+                        } catch (e) {}
+                        renderPoll();
+                    });
+                });
+
+                renderPoll();
+            }
         });
     </script>
 </body>
