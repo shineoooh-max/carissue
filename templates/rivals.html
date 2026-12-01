@@ -9,7 +9,8 @@
     <link rel="alternate icon" href="/assets/favicon.ico" type="image/x-icon">
     <link rel="canonical" href="{{SITE_URL}}/rivals.html">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-    <link rel="stylesheet" href="/assets/style.css?v=7">
+    <link rel="stylesheet" href="/assets/style.css?v=8">
+    <script src="/assets/arena.js?v=1" defer></script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ADSENSE_CLIENT}}" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -232,68 +233,5 @@
     </main>
 
     {{SITE_FOOTER}}
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            var matchContainers = document.querySelectorAll('[data-match-id]');
-            matchContainers.forEach(function(container) {
-                var matchId = container.getAttribute('data-match-id');
-                var initA = parseInt(container.getAttribute('data-init-a') || '50', 10);
-                var initB = parseInt(container.getAttribute('data-init-b') || '50', 10);
-                var storageKey = 'carissue_arena_' + matchId;
-
-                var state = { a: initA, b: initB, voted: null };
-                try {
-                    var saved = JSON.parse(localStorage.getItem(storageKey));
-                    if (saved && typeof saved.a === 'number' && typeof saved.b === 'number') {
-                        state = saved;
-                    }
-                } catch (e) {}
-
-                var btns = container.querySelectorAll('[data-choice]');
-                var barA = container.querySelector('[data-role="bar-a"]');
-                var barB = container.querySelector('[data-role="bar-b"]');
-                var labelA = container.querySelector('[data-role="label-a"]');
-                var labelB = container.querySelector('[data-role="label-b"]');
-                var totalEl = container.querySelector('[data-role="total"]');
-
-                var nameA = btns[0] ? (btns[0].querySelector('.vs-pick-name')?.textContent || 'A') : 'A';
-                var nameB = btns[1] ? (btns[1].querySelector('.vs-pick-name')?.textContent || 'B') : 'B';
-
-                function render() {
-                    var total = state.a + state.b;
-                    var pctA = total > 0 ? Math.round((state.a / total) * 100) : 50;
-                    var pctB = 100 - pctA;
-
-                    if (barA) barA.style.width = pctA + '%';
-                    if (barB) barB.style.width = pctB + '%';
-                    if (labelA) labelA.textContent = nameA + ' ' + pctA + '%';
-                    if (labelB) labelB.textContent = nameB + ' ' + pctB + '%';
-                    if (totalEl) totalEl.textContent = '총 ' + total.toLocaleString() + '명 참여';
-
-                    btns.forEach(function(btn) {
-                        btn.classList.toggle('voted', btn.getAttribute('data-choice') === state.voted);
-                    });
-                }
-
-                btns.forEach(function(btn) {
-                    btn.addEventListener('click', function() {
-                        var choice = btn.getAttribute('data-choice');
-                        if (state.voted === choice) return;
-                        if (state.voted === 'a' && state.a > 0) state.a -= 1;
-                        if (state.voted === 'b' && state.b > 0) state.b -= 1;
-                        state[choice] = (state[choice] || 0) + 1;
-                        state.voted = choice;
-                        try {
-                            localStorage.setItem(storageKey, JSON.stringify(state));
-                        } catch (e) {}
-                        render();
-                    });
-                });
-
-                render();
-            });
-        });
-    </script>
 </body>
 </html>

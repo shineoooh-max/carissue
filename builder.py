@@ -76,6 +76,104 @@ def format_caption_credit(caption, source):
     return f"사진 - {safe_source}"
 
 
+def build_inline_rival_widget(title, body_text):
+    text = f"{title} {body_text}".lower()
+    if any(k in text for k in ("아이오닉", "테슬라", "모델y", "모델 y", "전기차", "ev")):
+        match = {
+            "id": "rival_ioniq5_vs_modely",
+            "title": "아이오닉5 vs 테슬라 모델Y",
+            "img_a": "/assets/vs/ioniq5.jpg",
+            "img_b": "/assets/vs/model_y.jpg",
+            "name_a": "아이오닉5",
+            "name_b": "모델Y",
+            "init_a": 45,
+            "init_b": 55,
+            "url": "/rivals.html",
+        }
+    elif any(k in text for k in ("제네시스", "gv70", "glc")):
+        match = {
+            "id": "rival_gv70_vs_glc",
+            "title": "제네시스 GV70 vs 벤츠 GLC",
+            "img_a": "/assets/vs/genesis_gv70.jpg",
+            "img_b": "/assets/vs/benz_glc.jpg",
+            "name_a": "GV70",
+            "name_b": "GLC",
+            "init_a": 52,
+            "init_b": 48,
+            "url": "/rivals.html",
+        }
+    elif any(k in text for k in ("그랜저", "k8", "준대형")):
+        match = {
+            "id": "rival_grandeur_vs_k8",
+            "title": "그랜저(GN7) vs 기아 K8",
+            "img_a": "/assets/vs/grandeur_gn7.jpg",
+            "img_b": "/assets/vs/kia_k8.jpg",
+            "name_a": "그랜저",
+            "name_b": "K8",
+            "init_a": 57,
+            "init_b": 43,
+            "url": "/rivals.html",
+        }
+    elif any(k in text for k in ("쏘렌토", "싼타페", "현대", "기아", "suv")):
+        match = {
+            "id": "rival_sorento_vs_santafe",
+            "title": "쏘렌토(MQ4) vs 싼타페(MX5)",
+            "img_a": "/assets/vs/sorento_mq4.jpg",
+            "img_b": "/assets/vs/santafe_mx5.jpg",
+            "name_a": "쏘렌토",
+            "name_b": "싼타페",
+            "init_a": 61,
+            "init_b": 39,
+            "url": "/rivals.html",
+        }
+    else:
+        match = {
+            "id": "bigmatch_5series_vs_eclass",
+            "title": "BMW 5시리즈(G60) vs 벤츠 E클래스(W214)",
+            "img_a": "/assets/vs/bmw_g60.jpg",
+            "img_b": "/assets/vs/benz_w214.jpg",
+            "name_a": "BMW 5시리즈",
+            "name_b": "벤츠 E클래스",
+            "init_a": 54,
+            "init_b": 46,
+            "url": "/review/bmw-g60-vs-benz-w214.html",
+        }
+
+    return f"""
+    <div class="inline-rival-card" data-match-id="{match['id']}" data-init-a="{match['init_a']}" data-init-b="{match['init_b']}">
+        <div class="inline-rival-top">
+            <span class="badge-red">RELATED RIVAL MINI MATCH</span>
+            <span class="meta-info" data-role="total">실시간 집계 중</span>
+        </div>
+        <div class="inline-rival-grid">
+            <div class="inline-rival-photo">
+                <div class="vs-photo-left" data-choice="a" role="button" tabindex="0">
+                    <img src="{match['img_a']}" alt="{match['name_a']}" loading="lazy">
+                </div>
+                <div class="vs-photo-right" data-choice="b" role="button" tabindex="0">
+                    <img src="{match['img_b']}" alt="{match['name_b']}" loading="lazy">
+                </div>
+                <div class="vs-speed-overlay"></div>
+                <div class="vs-diagonal-slash"></div>
+                <span class="comic-action-badge comic-vs-burst" style="font-size:13px; padding:2px 7px;">VS!</span>
+            </div>
+            <div>
+                <div class="inline-rival-title">{match['title']}</div>
+                <div class="mini-rival-btns">
+                    <button type="button" class="mini-vote-btn" data-choice="a">{match['name_a']}</button>
+                    <button type="button" class="mini-vote-btn" data-choice="b">{match['name_b']}</button>
+                </div>
+                <div class="vs-gauge-track" style="height:10px;">
+                    <div class="vs-gauge-fill-a" data-role="bar-a"></div>
+                    <div class="vs-gauge-fill-b" data-role="bar-b"></div>
+                </div>
+                <a href="{match['url']}" class="inline-rival-link">[전체 라이벌전 · 상세 비교 보기 &rarr;]</a>
+            </div>
+        </div>
+    </div>
+    """
+
+
 def build_google_preferred_banner():
     domain = urlparse(config.SITE_URL).netloc or "carissue.koo1000.com"
     pref_url = f"https://www.google.com/preferences/source?q={domain}"
@@ -306,6 +404,14 @@ def build_article_page(item_data, all_posts, article_tpl):
 
     # 구글 선호 출처 배너 결합 (대표 이미지가 없는 기사라면 요약 목차도 함께 상단 결합)
     raw_content_html = item_data.get("content_html", "")
+    # 본문 중간 첫 번째 수동 광고 바로 아래에 관련 브랜드 라이벌 미니 매치 삽입
+    if "inline-rival-card" not in raw_content_html:
+        inline_rival_html = build_inline_rival_widget(title, raw_content_html)
+        ad_pattern = re.compile(r'(<div class="ad-in-article"[^>]*>.*?</div>)', re.DOTALL)
+        if ad_pattern.search(raw_content_html):
+            raw_content_html = ad_pattern.sub(r'\1\n' + inline_rival_html, raw_content_html, count=1)
+        else:
+            raw_content_html = raw_content_html + "\n" + inline_rival_html
     prefix_blocks = [summary_box_html] if summary_box_html else []
     if "google-pref-wrap" not in raw_content_html:
         prefix_blocks.append(build_google_preferred_banner())
