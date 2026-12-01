@@ -2086,8 +2086,8 @@ img {
 .header-inner-flex {
     max-width: 1200px;
     margin: 0 auto;
-    min-height: 96px;
-    padding: 6px 18px;
+    min-height: 82px;
+    padding: 2px 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2096,10 +2096,18 @@ img {
 
 .brand-stack {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 2px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+.brand-stack .masthead-logo {
+    order: 1;
+}
+
+.brand-stack .edition-kicker {
+    order: 2;
 }
 
 .edition-kicker {
@@ -2138,6 +2146,7 @@ img {
     }
 
     .brand-stack {
+        flex-direction: column;
         background: #111111;
         width: 100%;
         padding: 12px 16px 8px;
