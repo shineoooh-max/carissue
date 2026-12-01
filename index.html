@@ -31,6 +31,18 @@
             <a href="/#daily-auto-news" class="nav-item">DAILY AUTO NEWS</a>
         </nav>
     </div>
+    <script>
+        (function() {
+            var el = document.getElementById('mastheadDate');
+            if (!el) return;
+            var d = new Date();
+            var days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+            var y = d.getFullYear();
+            var m = String(d.getMonth() + 1).padStart(2, '0');
+            var day = String(d.getDate()).padStart(2, '0');
+            el.textContent = y + '.' + m + '.' + day + ' (' + days[d.getDay()] + ')';
+        })();
+    </script>
 </header>
 
 
