@@ -457,11 +457,61 @@ def build_rivals_page():
         f.write(html)
 
 
+def build_review_pages(all_posts):
+    header_html = load_template("header.html")
+    footer_html = load_template("footer.html")
+
+    # 1. /review.html 아카이브 페이지
+    review_tpl_path = os.path.join(config.TEMPLATES_DIR, "review.html")
+    if os.path.exists(review_tpl_path):
+        html = load_template("review.html")
+        for marker, val in {
+            "{{SITE_HEADER}}": header_html,
+            "{{SITE_FOOTER}}": footer_html,
+            "{{SITE_URL}}": config.SITE_URL,
+            "{{ADSENSE_CLIENT}}": config.ADSENSE_CLIENT,
+        }.items():
+            html = html.replace(marker, val)
+        with open("review.html", "w", encoding="utf-8") as f:
+            f.write(html)
+
+    # 2. /review/bmw-g60-vs-benz-w214.html 상세 비교 리뷰 페이지
+    detail_tpl_path = os.path.join(config.TEMPLATES_DIR, "review_bmw_vs_benz.html")
+    if os.path.exists(detail_tpl_path):
+        os.makedirs("review", exist_ok=True)
+        related_html = ""
+        for r in all_posts[:6]:
+            r_imgs = [
+                normalize_img_item(i)[0] for i in r.get("images", [])
+                if normalize_img_item(i)[0] and "/assets/logo.png" not in normalize_img_item(i)[0]
+            ]
+            r_img = r_imgs[0] if r_imgs else "/assets/logo.png"
+            related_html += f"""
+            <a href="/posts/{r['id']}.html" class="rel-card">
+                <div class="rel-thumb"><img src="{r_img}" alt="{escape(r['title'])}" referrerpolicy="no-referrer" loading="lazy"></div>
+                <div class="rel-title">{r['title']}</div>
+            </a>
+            """
+        html = load_template("review_bmw_vs_benz.html")
+        for marker, val in {
+            "{{SITE_HEADER}}": header_html,
+            "{{SITE_FOOTER}}": footer_html,
+            "{{SITE_URL}}": config.SITE_URL,
+            "{{ADSENSE_CLIENT}}": config.ADSENSE_CLIENT,
+            "{{RELATED_NEWS_HTML}}": related_html,
+        }.items():
+            html = html.replace(marker, val)
+        with open(os.path.join("review", "bmw-g60-vs-benz-w214.html"), "w", encoding="utf-8") as f:
+            f.write(html)
+
+
 def update_sitemap(posts):
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     static_pages = [
         ("", "1.0"),
         ("rivals.html", "0.9"),
+        ("review.html", "0.9"),
+        ("review/bmw-g60-vs-benz-w214.html", "0.9"),
         ("about.html", "0.7"),
         ("privacy.html", "0.5"),
         ("terms.html", "0.5"),
@@ -697,6 +747,7 @@ def main():
 
     build_index_page(all_posts, index_tpl)
     build_rivals_page()
+    build_review_pages(all_posts)
     update_sitemap(all_posts)
     print(">>> [완료] 새 템플릿 기반 전체 페이지 및 sitemap.xml 빌드가 완료되었습니다.")
 

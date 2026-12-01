@@ -310,18 +310,21 @@ img {
 .vs-photo-left,
 .vs-photo-right {
     position: absolute;
-    inset: 0;
-    width: 100%;
+    top: 0;
+    bottom: 0;
+    width: 56%;
     height: 100%;
 }
 
 .vs-photo-left {
-    clip-path: polygon(0 0, 56% 0, 44% 100%, 0 100%);
+    left: 0;
+    clip-path: polygon(0 0, 100% 0, 79% 100%, 0 100%);
     z-index: 1;
 }
 
 .vs-photo-right {
-    clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%);
+    right: 0;
+    clip-path: polygon(21% 0, 100% 0, 100% 100%, 0 100%);
     z-index: 1;
 }
 
@@ -330,6 +333,7 @@ img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
 }
 
 /* 대각선 중앙 잉크 분할선 + 얇은 코믹스 망점 & 스피드 라인 오버레이 */
@@ -1464,4 +1468,149 @@ img {
 .copyright {
     font-size: 12px;
     color: #A8A29E;
+}
+
+/* =========================================================
+   8. DETAIL REVIEW CTA & REVIEW ARCHIVE / COMPARISON PAGES
+   ========================================================= */
+.vs-review-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: var(--comic-yellow);
+    color: var(--ink-black);
+    font-size: 13.5px;
+    font-weight: 900;
+    border: 2.5px solid var(--ink-black);
+    box-shadow: 3px 3px 0 var(--ink-black);
+    transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.vs-review-cta:hover {
+    background: var(--marvel-red);
+    color: #FFFFFF;
+    transform: translate(-1px, -1px);
+}
+
+/* 리뷰 비교표 & 팩트체크 레이아웃 */
+.review-article-wrap {
+    max-width: 960px;
+    margin: 28px auto 52px;
+    padding: 0 18px;
+}
+
+.review-card-box {
+    background: var(--bg-card);
+    border: 3px solid var(--ink-black);
+    box-shadow: 5px 5px 0 var(--ink-black);
+    padding: 24px 22px;
+    margin-bottom: 26px;
+}
+
+.review-section-title {
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--ink-black);
+    margin: 28px 0 14px;
+    padding: 6px 0 6px 14px;
+    border-left: 6px solid var(--marvel-red);
+    border-bottom: 2px solid var(--ink-black);
+}
+
+.spec-table-wrap {
+    overflow-x: auto;
+    margin: 14px 0 22px;
+    border: 2.5px solid var(--ink-black);
+}
+
+.spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.5px;
+    background: var(--bg-card);
+}
+
+.spec-table th,
+.spec-table td {
+    padding: 11px 12px;
+    border: 1.5px solid var(--ink-black);
+    text-align: left;
+    word-break: keep-all;
+}
+
+.spec-table thead th {
+    background: var(--ink-black);
+    color: var(--comic-yellow);
+    font-weight: 900;
+}
+
+.spec-table tbody th {
+    background: var(--bg-paper-alt);
+    font-weight: 800;
+    width: 24%;
+}
+
+.pros-cons-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 16px 0 24px;
+}
+
+@media (max-width: 680px) {
+    .pros-cons-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.pros-cons-card {
+    background: var(--bg-paper);
+    border: 2.5px solid var(--ink-black);
+    box-shadow: 4px 4px 0 var(--ink-black);
+    padding: 16px;
+}
+
+.pros-cons-card h4 {
+    font-size: 17px;
+    font-weight: 900;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--ink-black);
+}
+
+.pros-cons-card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 14.5px;
+    line-height: 1.55;
+}
+
+.loop-banner-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 24px 0;
+    padding: 18px 20px;
+    background-color: var(--marvel-red);
+    background-image: radial-gradient(rgba(17, 17, 17, 0.22) 1.2px, transparent 1.2px);
+    background-size: 8px 8px;
+    border: 3px solid var(--ink-black);
+    box-shadow: 5px 5px 0 var(--ink-black);
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 900;
+}
+
+.loop-banner-link span.cta-pill {
+    background: var(--comic-yellow);
+    color: var(--ink-black);
+    padding: 6px 12px;
+    font-size: 13px;
+    border: 2px solid var(--ink-black);
+    flex: 0 0 auto;
 }
