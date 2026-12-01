@@ -1926,3 +1926,60 @@ img {
     color: #FFFFFF;
     transform: translate(-1px, -1px);
 }
+
+/* =========================================================
+   10. MOBILE (<=768px) EDGE-TO-EDGE FULL-WIDTH COMICS LAYOUT
+   ========================================================= */
+@media (max-width: 768px) {
+    .main-container,
+    .post-layout {
+        padding: 0 !important;
+        margin-top: 14px;
+    }
+
+    .top-arena-news-grid,
+    .feed-layout,
+    .post-layout,
+    .rivals-page-grid {
+        gap: 16px;
+    }
+
+    .bigmatch-card,
+    .headlines-panel,
+    .feed-item,
+    .review-card-box,
+    .rivals-hero-banner,
+    .mobile-rival-banner,
+    .sidebar-rival-widget,
+    .archive-accordion,
+    .poll-widget,
+    .loop-banner-link {
+        width: 100%;
+        border-left: none !important;
+        border-right: none !important;
+        border-top: 3px solid var(--ink-black);
+        border-bottom: 3px solid var(--ink-black);
+        box-shadow: 0 4px 0 var(--ink-black) !important;
+        border-radius: 0 !important;
+    }
+
+    .section-heading {
+        border-left: none;
+        border-right: none;
+        box-shadow: 0 4px 0 var(--ink-black);
+        padding: 10px 16px;
+    }
+
+    .post-main {
+        padding: 0 16px;
+    }
+
+    .post-main .review-card-box,
+    .post-main .bigmatch-card,
+    .post-main .poll-widget,
+    .post-main .loop-banner-link {
+        margin-left: -16px;
+        margin-right: -16px;
+        width: calc(100% + 32px);
+    }
+}

@@ -112,7 +112,7 @@ def build_inline_rival_widget(title, body_text):
             "name_b": "K8",
             "init_a": 57,
             "init_b": 43,
-            "url": "/rivals.html",
+            "url": "/review/grandeur-gn7-vs-k8-gl3.html",
         }
     elif any(k in text for k in ("쏘렌토", "싼타페", "현대", "기아", "suv")):
         match = {
@@ -124,7 +124,7 @@ def build_inline_rival_widget(title, body_text):
             "name_b": "싼타페",
             "init_a": 61,
             "init_b": 39,
-            "url": "/rivals.html",
+            "url": "/review/sorento-mq4-vs-santafe-mx5.html",
         }
     else:
         match = {
@@ -596,34 +596,43 @@ def build_review_pages(all_posts):
         with open("review.html", "w", encoding="utf-8") as f:
             f.write(html)
 
-    # 2. /review/bmw-g60-vs-benz-w214.html 상세 비교 리뷰 페이지
-    detail_tpl_path = os.path.join(config.TEMPLATES_DIR, "review_bmw_vs_benz.html")
-    if os.path.exists(detail_tpl_path):
-        os.makedirs("review", exist_ok=True)
-        related_html = ""
-        for r in all_posts[:6]:
-            r_imgs = [
-                normalize_img_item(i)[0] for i in r.get("images", [])
-                if normalize_img_item(i)[0] and "/assets/logo.png" not in normalize_img_item(i)[0]
-            ]
-            r_img = r_imgs[0] if r_imgs else "/assets/logo.png"
-            related_html += f"""
-            <a href="/posts/{r['id']}.html" class="rel-card">
-                <div class="rel-thumb"><img src="{r_img}" alt="{escape(r['title'])}" referrerpolicy="no-referrer" loading="lazy"></div>
-                <div class="rel-title">{r['title']}</div>
-            </a>
-            """
-        html = load_template("review_bmw_vs_benz.html")
+    # 2. 상세 비교 리뷰 페이지 일괄 생성
+    review_details = [
+        ("review_bmw_vs_benz.html", "bmw-g60-vs-benz-w214.html"),
+        ("review_sorento_vs_santafe.html", "sorento-mq4-vs-santafe-mx5.html"),
+        ("review_grandeur_vs_k8.html", "grandeur-gn7-vs-k8-gl3.html"),
+    ]
+    os.makedirs("review", exist_ok=True)
+    related_html = ""
+    for r in all_posts[:6]:
+        r_imgs = [
+            normalize_img_item(i)[0] for i in r.get("images", [])
+            if normalize_img_item(i)[0] and "/assets/logo.png" not in normalize_img_item(i)[0]
+        ]
+        r_img = r_imgs[0] if r_imgs else "/assets/logo.png"
+        related_html += f"""
+        <a href="/posts/{r['id']}.html" class="rel-card">
+            <div class="rel-thumb"><img src="{r_img}" alt="{escape(r['title'])}" referrerpolicy="no-referrer" loading="lazy"></div>
+            <div class="rel-title">{r['title']}</div>
+        </a>
+        """
+    for tpl_name, out_name in review_details:
+        detail_tpl_path = os.path.join(config.TEMPLATES_DIR, tpl_name)
+        if not os.path.exists(detail_tpl_path):
+            continue
+        html = load_template(tpl_name)
         for marker, val in {
             "{{SITE_HEADER}}": header_html,
             "{{SITE_FOOTER}}": footer_html,
             "{{SIDEBAR_WIDGET_HTML}}": sidebar_html,
             "{{SITE_URL}}": config.SITE_URL,
             "{{ADSENSE_CLIENT}}": config.ADSENSE_CLIENT,
+            "{{AD_SLOT_IN_ARTICLE}}": config.AD_SLOTS["in_article"],
+            "{{AD_SLOT_BOTTOM}}": config.AD_SLOTS["bottom"],
             "{{RELATED_NEWS_HTML}}": related_html,
         }.items():
             html = html.replace(marker, val)
-        with open(os.path.join("review", "bmw-g60-vs-benz-w214.html"), "w", encoding="utf-8") as f:
+        with open(os.path.join("review", out_name), "w", encoding="utf-8") as f:
             f.write(html)
 
 
@@ -634,6 +643,8 @@ def update_sitemap(posts):
         ("rivals.html", "0.9"),
         ("review.html", "0.9"),
         ("review/bmw-g60-vs-benz-w214.html", "0.9"),
+        ("review/sorento-mq4-vs-santafe-mx5.html", "0.9"),
+        ("review/grandeur-gn7-vs-k8-gl3.html", "0.9"),
         ("about.html", "0.7"),
         ("privacy.html", "0.5"),
         ("terms.html", "0.5"),

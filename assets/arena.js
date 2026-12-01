@@ -9,12 +9,12 @@
         rival_sorento_vs_santafe: {
             a: { name: "쏘렌토(MQ4)", persona: "당신은 '완성형 밸런스'를 중시하는 실속 패밀리파!" },
             b: { name: "싼타페(MX5)", persona: "당신은 '압도적 실내 공간과 차박'을 택한 아웃도어파!" },
-            reviewUrl: "/review.html"
+            reviewUrl: "/review/sorento-mq4-vs-santafe-mx5.html"
         },
         rival_grandeur_vs_k8: {
             a: { name: "현대 그랜저(GN7)", persona: "당신은 '중후한 플래그십 존재감'을 택한 정통파!" },
             b: { name: "기아 K8", persona: "당신은 '세련된 패스트백 감성'을 택한 트렌드세터!" },
-            reviewUrl: "/review.html"
+            reviewUrl: "/review/grandeur-gn7-vs-k8-gl3.html"
         },
         rival_gv70_vs_glc: {
             a: { name: "제네시스 GV70", persona: "당신은 '풀옵션 가성비와 최강 AS'를 택한 스마트 오너!" },
