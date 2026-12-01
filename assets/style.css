@@ -328,16 +328,35 @@ img {
     transition: transform 0.25s ease;
 }
 
-/* 스포트라이트 호버 효과: 마우스 올린 쪽 선명 + CLICK TO VOTE! 배지, 반대쪽 딤 */
-.vs-photo-stage:has(.vs-photo-left:hover) .vs-photo-right {
+/* 스포트라이트 + 이미지-버튼 연동 호버 효과 */
+.bigmatch-card:has(.vs-photo-left:hover) .vs-photo-right,
+.bigmatch-card:has(.vs-pick-btn[data-choice="a"]:hover) .vs-photo-right {
     filter: brightness(0.45);
 }
-.vs-photo-stage:has(.vs-photo-right:hover) .vs-photo-left {
+.bigmatch-card:has(.vs-photo-right:hover) .vs-photo-left,
+.bigmatch-card:has(.vs-pick-btn[data-choice="b"]:hover) .vs-photo-left {
     filter: brightness(0.45);
 }
-.vs-photo-left:hover img,
-.vs-photo-right:hover img {
+.bigmatch-card:has(.vs-photo-left:hover) .vs-photo-left img,
+.bigmatch-card:has(.vs-pick-btn[data-choice="a"]:hover) .vs-photo-left img,
+.bigmatch-card:has(.vs-photo-right:hover) .vs-photo-right img,
+.bigmatch-card:has(.vs-pick-btn[data-choice="b"]:hover) .vs-photo-right img {
     transform: scale(1.04);
+}
+.bigmatch-card:has(.vs-photo-left:hover) .vs-pick-btn[data-choice="a"],
+.bigmatch-card:has(.vs-pick-btn[data-choice="a"]:hover) .vs-pick-btn[data-choice="a"],
+.bigmatch-card:has(.vs-photo-right:hover) .vs-pick-btn[data-choice="b"],
+.bigmatch-card:has(.vs-pick-btn[data-choice="b"]:hover) .vs-pick-btn[data-choice="b"] {
+    background: var(--marvel-red);
+    color: #FFFFFF;
+    transform: translate(-1px, -1px);
+}
+.bigmatch-card:has(.vs-photo-left:hover) .vs-photo-left .vs-click-badge,
+.bigmatch-card:has(.vs-pick-btn[data-choice="a"]:hover) .vs-photo-left .vs-click-badge,
+.bigmatch-card:has(.vs-photo-right:hover) .vs-photo-right .vs-click-badge,
+.bigmatch-card:has(.vs-pick-btn[data-choice="b"]:hover) .vs-photo-right .vs-click-badge {
+    opacity: 1;
+    transform: translateY(0) rotate(-3deg);
 }
 
 .vs-click-badge {
@@ -451,17 +470,19 @@ img {
     justify-content: center;
     gap: 3px;
     padding: 10px 8px;
-    background: var(--bg-paper);
+    background: #FFFFFF;
+    color: var(--ink-black);
     border: 3px solid var(--ink-black);
     box-shadow: 3px 3px 0 var(--ink-black);
     cursor: pointer;
     font-family: var(--font-sans);
     text-align: center;
-    transition: transform 0.12s ease, background 0.12s ease;
+    transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
 }
 
 .vs-pick-btn:hover {
-    background: var(--comic-yellow);
+    background: var(--marvel-red);
+    color: #FFFFFF;
     transform: translate(-1px, -1px);
 }
 
@@ -721,7 +742,7 @@ img {
    ========================================================= */
 .feed-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 310px;
+    grid-template-columns: minmax(0, 1fr) 320px;
     gap: 28px;
     align-items: start;
 }
@@ -851,13 +872,14 @@ img {
 
 /* 우측 Sticky 사이드바: 광고 + 역대급 라이벌 투표전 컴팩트 위젯 */
 .side-column,
-.sidebar-wrap {
+.sidebar-wrap,
+.sidebar-sticky {
+    position: sticky;
+    top: 72px;
     min-width: 0;
 }
 
 .sticky-sidebar-inner {
-    position: sticky;
-    top: 72px;
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -868,6 +890,9 @@ img {
     min-height: 600px;
     margin: 0 auto;
     text-align: center;
+    background: transparent;
+    border: none;
+    padding: 0;
 }
 
 .sidebar-rival-widget {
@@ -950,11 +975,14 @@ img {
     color: #FFFFFF;
 }
 
-@media (max-width: 920px) {
-    .feed-layout {
+@media (max-width: 768px) {
+    .feed-layout,
+    .post-layout {
         grid-template-columns: 1fr;
     }
-    .sticky-sidebar-inner {
+    .side-column,
+    .sidebar-wrap,
+    .sidebar-sticky {
         position: static;
     }
     .sidebar-ad-box {
@@ -1019,12 +1047,12 @@ img {
     margin: 28px auto 52px;
     padding: 0 18px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 310px;
-    gap: 36px;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 28px;
     align-items: start;
 }
 
-@media (max-width: 920px) {
+@media (max-width: 768px) {
     .post-layout {
         grid-template-columns: 1fr;
         margin-top: 20px;
@@ -1314,46 +1342,24 @@ img {
 /* =========================================================
    7. CLEAN NEWSPAPER AD CONTAINERS, RELATED, MODAL, FOOTER
    ========================================================= */
-.mid-ad-box {
-    max-width: 1200px;
-    margin: 24px auto;
-    text-align: center;
-    clear: both;
-}
-
+/* 순수 광고 배너 영역 (테두리·배경·라벨 완전 제거) */
+.mid-ad-box,
 .ad-newspaper-box,
 .ad-in-article,
 .ad-bottom,
 .ad-multiplex {
-    margin: 28px auto;
-    padding: 12px 14px 16px;
-    background: var(--bg-paper-alt);
-    border: 1.5px solid var(--rule-light);
+    max-width: 1200px;
+    margin: 24px auto;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
     text-align: center;
     clear: both;
 }
 
 .ad-label {
-    display: block;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    color: var(--ink-muted);
-    text-transform: uppercase;
-    margin-bottom: 10px;
-    padding-bottom: 6px;
-    border-bottom: 1px dotted var(--rule-light);
-}
-
-.sidebar-sticky {
-    position: sticky;
-    top: 20px;
-    width: 310px;
-    min-height: 600px;
-    background: var(--bg-paper-alt);
-    border: 2px solid var(--ink-black);
-    padding: 10px 4px;
-    text-align: center;
+    display: none !important;
 }
 
 .copyright-notice {

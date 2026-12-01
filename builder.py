@@ -268,8 +268,7 @@ def parse_markdown_to_html(generated_md, fallback_title, images, source="CARISSU
 
     def make_ad_block():
         return f"""
-        <div class="ad-in-article" style="margin: 28px 0; padding: 12px 14px 16px; background: #EDEAE1; border: 1px solid rgba(17,17,17,0.18); text-align: center;">
-            <span class="ad-label" style="display:block; font-size:10px; font-weight:800; letter-spacing:0.16em; color:#55534E; margin-bottom:10px; padding-bottom:6px; border-bottom:1px dotted rgba(17,17,17,0.18);">ADVERTISEMENT</span>
+        <div class="ad-in-article">
             <ins class="adsbygoogle"
                  style="display:block; text-align:center;"
                  data-ad-layout="in-article"
@@ -757,8 +756,7 @@ def scan_existing_posts(exclude_ids):
                             if in_article_ad_count < 2:
                                 in_article_ad_count += 1
                                 cleaned_body_parts.append(f"""
-        <div class="ad-in-article" style="margin: 28px 0; padding: 12px 14px 16px; background: #EDEAE1; border: 1px solid rgba(17,17,17,0.18); text-align: center;">
-            <span class="ad-label" style="display:block; font-size:10px; font-weight:800; letter-spacing:0.16em; color:#55534E; margin-bottom:10px; padding-bottom:6px; border-bottom:1px dotted rgba(17,17,17,0.18);">ADVERTISEMENT</span>
+        <div class="ad-in-article">
             <ins class="adsbygoogle"
                  style="display:block; text-align:center;"
                  data-ad-layout="in-article"
