@@ -344,24 +344,42 @@ def build_index_page(posts, index_tpl):
                 return u
         return "/assets/logo.png"
 
-    top_headlines = posts[:6]
+    top_headlines = posts[:3]
     main_feed_posts = posts[:20]
     archive_posts = posts[20:]
 
     top_headlines_html = ""
-    for hp in top_headlines:
+    if top_headlines:
+        lead = top_headlines[0]
         top_headlines_html += f"""
-        <a href="/posts/{hp['id']}.html" class="headline-row">
-            <div class="headline-thumb">
-                <img src="{get_thumb(hp)}" alt="{escape(hp['title'])}" referrerpolicy="no-referrer" loading="lazy">
+        <a href="/posts/{lead['id']}.html" class="headline-top-card">
+            <div class="headline-top-thumb">
+                <img src="{get_thumb(lead)}" alt="{escape(lead['title'])}" referrerpolicy="no-referrer">
             </div>
-            <div class="headline-body">
-                <span class="badge-red">{hp.get('category', '국내 이슈')}</span>
-                <h3>{hp['title']}</h3>
-                <span class="meta-info">{hp.get('date', '')}</span>
+            <div class="headline-top-body">
+                <div><span class="badge-red">{lead.get('category', '국내 이슈')}</span></div>
+                <h3>{lead['title']}</h3>
+                <p class="headline-top-sub">{lead.get('subtitle', '')}</p>
+                <span class="meta-info">{lead.get('date', '')}</span>
             </div>
         </a>
         """
+        sub_rows = ""
+        for hp in top_headlines[1:3]:
+            sub_rows += f"""
+            <a href="/posts/{hp['id']}.html" class="headline-row">
+                <div class="headline-thumb">
+                    <img src="{get_thumb(hp)}" alt="{escape(hp['title'])}" referrerpolicy="no-referrer" loading="lazy">
+                </div>
+                <div class="headline-body">
+                    <span class="badge-red">{hp.get('category', '국내 이슈')}</span>
+                    <h3>{hp['title']}</h3>
+                    <span class="meta-info">{hp.get('date', '')}</span>
+                </div>
+            </a>
+            """
+        if sub_rows:
+            top_headlines_html += f'<div class="headline-sub-list">{sub_rows}</div>'
 
     feed_list_html = ""
     for lp in main_feed_posts:

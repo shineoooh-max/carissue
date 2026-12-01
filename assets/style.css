@@ -47,18 +47,27 @@ img {
 }
 
 /* =========================================================
-   1. MASTHEAD HEADER (No Date/Vol Bar, Single-Line Mobile Nav)
+   1. MASTHEAD HEADER & STICKY CATEGORY NAV BAR
    ========================================================= */
 .site-header {
     background: var(--bg-paper);
-    border-bottom: 4px solid var(--ink-black);
-    padding: 10px 0 0;
+    padding: 10px 0 4px;
 }
 
 .masthead-wrap {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 18px;
+}
+
+.sticky-nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--bg-paper);
+    border-top: 3px double var(--ink-black);
+    border-bottom: 4px solid var(--ink-black);
+    box-shadow: 0 2px 6px rgba(17, 17, 17, 0.08);
 }
 
 .masthead-brand {
@@ -103,12 +112,13 @@ img {
 }
 
 .masthead-nav {
+    max-width: 1200px;
+    margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 24px;
-    padding: 10px 0;
-    border-top: 3px double var(--ink-black);
+    padding: 9px 18px;
     white-space: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -226,7 +236,7 @@ img {
 }
 
 /* =========================================================
-   3. PC MAIN 2-COL TOP HERO (45% BIG MATCH : 55% HEADLINES)
+   3. PC MAIN 2-COL TOP HERO (60% BIG MATCH : 40% HEADLINES, STRETCH)
    ========================================================= */
 .main-container {
     max-width: 1200px;
@@ -236,9 +246,9 @@ img {
 
 .top-arena-news-grid {
     display: grid;
-    grid-template-columns: 45% 55%;
-    gap: 24px;
-    align-items: start;
+    grid-template-columns: 60% 40%;
+    gap: 22px;
+    align-items: stretch;
     margin-bottom: 28px;
 }
 
@@ -249,8 +259,11 @@ img {
     }
 }
 
-/* 좌측 45%: 오늘의 빅매치 컴팩트 코믹 카드 */
+/* 좌측 60%: 오늘의 빅매치 컴팩트 코믹 카드 */
 .bigmatch-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     background-color: var(--bg-card);
     background-image: radial-gradient(rgba(17, 17, 17, 0.08) 1px, transparent 1px);
     background-size: 8px 8px;
@@ -319,20 +332,22 @@ img {
     object-fit: cover;
 }
 
-/* 대각선 중앙 잉크 분할선 + 스피드 라인 오버레이 */
+/* 대각선 중앙 잉크 분할선 + 얇은 코믹스 망점 & 스피드 라인 오버레이 */
 .vs-speed-overlay {
     position: absolute;
     inset: 0;
     z-index: 2;
     pointer-events: none;
-    background:
+    background-image:
+        radial-gradient(rgba(17, 17, 17, 0.14) 1px, transparent 1px),
         repeating-linear-gradient(
             -68deg,
-            rgba(255, 212, 0, 0.14) 0px,
-            rgba(255, 212, 0, 0.14) 2px,
-            transparent 2px,
-            transparent 14px
+            rgba(255, 212, 0, 0.1) 0px,
+            rgba(255, 212, 0, 0.1) 1.5px,
+            transparent 1.5px,
+            transparent 16px
         );
+    background-size: 6px 6px, 100% 100%;
 }
 
 .vs-diagonal-slash {
@@ -462,8 +477,10 @@ img {
     transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 우측 55%: 오늘의 핵심 자동차 뉴스 5~6건 리스트 */
+/* 우측 40%: 오늘의 핵심 자동차 뉴스 (3단 구조: 상단 50% 메인 탑기사 + 하단 50% 2건) */
 .headlines-panel {
+    display: flex;
+    flex-direction: column;
     background: var(--bg-card);
     border: 3px solid var(--ink-black);
     box-shadow: 5px 5px 0 var(--ink-black);
@@ -475,8 +492,9 @@ img {
     align-items: center;
     justify-content: space-between;
     padding-bottom: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     border-bottom: 3px solid var(--ink-black);
+    flex: 0 0 auto;
 }
 
 .headlines-panel-title {
@@ -488,14 +506,91 @@ img {
 .headlines-list {
     display: flex;
     flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+}
+
+/* 상단 1단 (박스 높이의 약 50%): 좌 60% 썸네일 : 우 40% 굵은 헤드라인 + 2줄 요약 */
+.headline-top-card {
+    display: grid;
+    grid-template-columns: 60% 40%;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+    border-bottom: 2px solid var(--ink-black);
+    align-items: stretch;
+    flex: 1 1 50%;
+}
+
+.headline-top-thumb {
+    border: 2.5px solid var(--ink-black);
+    overflow: hidden;
+    background: var(--bg-paper-alt);
+    min-height: 150px;
+}
+
+.headline-top-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.headline-top-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+}
+
+.headline-top-body h3 {
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1.32;
+    color: var(--ink-black);
+    margin: 6px 0 6px;
+    word-break: keep-all;
+}
+
+.headline-top-card:hover .headline-top-body h3 {
+    color: var(--marvel-red);
+}
+
+.headline-top-sub {
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--ink-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+@media (max-width: 600px) {
+    .headline-top-card {
+        grid-template-columns: 1fr;
+    }
+    .headline-top-thumb {
+        aspect-ratio: 16 / 9;
+    }
+}
+
+/* 하단 2단 (나머지 50% 공간에 2줄 배치) */
+.headline-sub-list {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1 1 50%;
+    gap: 10px;
 }
 
 .headline-row {
     display: grid;
-    grid-template-columns: 104px 1fr;
+    grid-template-columns: 100px 1fr;
     gap: 12px;
-    padding: 9px 0;
-    border-bottom: 1.5px solid var(--rule-light);
+    padding: 8px 0;
+    border-bottom: 1.5px dashed var(--rule-light);
     align-items: center;
 }
 
@@ -518,7 +613,7 @@ img {
 }
 
 .headline-body h3 {
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 800;
     line-height: 1.35;
     color: var(--ink-black);
