@@ -2182,3 +2182,28 @@ img {
         gap: 10px;
     }
 }
+
+/* =========================================================
+   13. SOLID COMICS YELLOW HIGHLIGHTER (#FFE600)
+   ========================================================= */
+.post-content strong,
+.post-content mark,
+.comic-highlight {
+    background-color: transparent;
+    background-image: linear-gradient(#FFE600, #FFE600);
+    background-repeat: no-repeat;
+    background-size: 0% 88%;
+    background-position: 0 70%;
+    color: #111111;
+    font-weight: 800;
+    padding: 0 2px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-size 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.post-content strong.is-highlighted,
+.post-content mark.is-highlighted,
+.comic-highlight.is-highlighted {
+    background-size: 100% 88%;
+}

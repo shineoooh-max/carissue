@@ -205,3 +205,32 @@
         });
     });
 })();
+
+/* Solid Comics Yellow Highlighter Scroll Trigger (30% from bottom) */
+document.addEventListener("DOMContentLoaded", function () {
+    const targets = document.querySelectorAll(".post-content strong, .post-content mark, .comic-highlight");
+    if (!targets.length) return;
+
+    if (!("IntersectionObserver" in window)) {
+        targets.forEach(function (el) {
+            el.classList.add("is-highlighted");
+        });
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("is-highlighted");
+                    observer.unobserve(entry.target);
+                }
+            });
+        },
+        { rootMargin: "0px 0px -30% 0px", threshold: 0.05 }
+    );
+
+    targets.forEach(function (el) {
+        observer.observe(el);
+    });
+});
