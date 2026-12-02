@@ -1,5 +1,7 @@
-/* CARISSUE VS ARENA - Unified Voting, Comic Reaction Box & Share Modal */
+/* CARISSUE VS ARENA - Unified Voting, Instant Share Modal, 24h Bonus Vote & Highlighter */
 (function () {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
     const MATCH_META = {
         bigmatch_5series_vs_eclass: {
             a: { name: "BMW 5시리즈(G60)", persona: "당신은 '날카로운 주행감'을 택한 오너 드라이버!" },
@@ -28,6 +30,22 @@
         }
     };
 
+    function showToast(msg) {
+        let toast = document.getElementById("arenaToast");
+        if (!toast) {
+            toast = document.createElement("div");
+            toast.id = "arenaToast";
+            toast.className = "arena-toast";
+            document.body.appendChild(toast);
+        }
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(function () {
+            toast.classList.remove("show");
+        }, 2600);
+    }
+
     function ensureShareModal() {
         let modal = document.getElementById("arenaShareModal");
         if (modal) return modal;
@@ -36,12 +54,13 @@
         modal.id = "arenaShareModal";
         modal.className = "arena-share-modal";
         modal.innerHTML = `
-            <div class="arena-share-dialog" role="dialog" aria-modal="true" aria-labelledby="arenaShareTitle">
+            <div class="arena-share-dialog" role="dialog" aria-modal="true" aria-labelledby="arenaShareBadge">
                 <div class="arena-share-head">
-                    <span class="badge-yellow">MY VOTE CERTIFICATE</span>
+                    <span class="badge-yellow" id="arenaShareBadge">MY VOTE CERTIFICATE</span>
                     <button type="button" class="arena-share-x" id="arenaShareCloseX" aria-label="닫기">&times;</button>
                 </div>
                 <div class="arena-share-banner" id="arenaShareBanner"></div>
+                <div class="arena-share-sub" id="arenaShareSub" style="display:none;"></div>
                 <button type="button" class="arena-copy-btn" id="arenaCopyLinkBtn">페이지 링크 복사하기</button>
                 <div class="arena-social-label">SNS로 내 선택 공유하기</div>
                 <div class="arena-social-row">
@@ -71,36 +90,72 @@
         return modal;
     }
 
-    function openShareModal(carName, pct) {
+    function openShareModal(opts) {
         const modal = ensureShareModal();
-        const shareText = `나는 ${carName}에 한 표! 현재 ${pct}% 지지 중 — CARISSUE VS ARENA`;
-        const pageUrl = window.location.href;
-        modal.querySelector("#arenaShareBanner").textContent = `나는 ${carName}에 한 표! 현재 ${pct}% 우세 중`;
-
+        const badgeEl = modal.querySelector("#arenaShareBadge");
+        const bannerEl = modal.querySelector("#arenaShareBanner");
+        const subEl = modal.querySelector("#arenaShareSub");
         const copyBtn = modal.querySelector("#arenaCopyLinkBtn");
-        copyBtn.textContent = "페이지 링크 복사하기";
-        copyBtn.onclick = function () {
+        const pageUrl = window.location.href;
+
+        const trendText = opts.pct >= 50 ? `현재 ${opts.pct}% 우세 중` : `현재 ${opts.pct}% 추격 중`;
+        const shareText = `나는 ${opts.carName}에 한 표! ${trendText} — CARISSUE VS ARENA`;
+
+        if (opts.mode === "already") {
+            badgeEl.textContent = "ALREADY VOTED · 24H";
+            subEl.textContent = "이미 오늘의 기본 투표를 완료했습니다.";
+            subEl.style.display = "block";
+            copyBtn.textContent = opts.bonusUsed
+                ? "보너스 +1표 반영 완료! ✓ (링크 복사하기)"
+                : "⚡ 결과 공유하고 내 픽 지지율 올리기 (+1표)";
+        } else {
+            badgeEl.textContent = "MY VOTE CERTIFICATE";
+            subEl.style.display = "none";
+            copyBtn.textContent = "페이지 링크 복사하기";
+        }
+
+        bannerEl.textContent = `나는 ${opts.carName}에 한 표! ${trendText}`;
+
+        function grantBonusIfEligible() {
+            if (opts.mode === "already" && typeof opts.onBonus === "function") {
+                const granted = opts.onBonus();
+                if (granted) {
+                    const updatedPct = opts.getPct();
+                    const updatedTrend = updatedPct >= 50 ? `현재 ${updatedPct}% 우세 중` : `현재 ${updatedPct}% 추격 중`;
+                    bannerEl.textContent = `나는 ${opts.carName}에 한 표! ${updatedTrend}`;
+                    copyBtn.textContent = "보너스 +1표 반영 완료! ✓";
+                    showToast("보너스 +1표가 반영되었습니다!");
+                }
+            }
+        }
+
+        function copyLink() {
+            grantBonusIfEligible();
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(pageUrl).then(function () {
+                    const prev = copyBtn.textContent;
                     copyBtn.textContent = "링크 복사 완료! ✓";
                     setTimeout(function () {
-                        copyBtn.textContent = "페이지 링크 복사하기";
+                        copyBtn.textContent = prev.includes("보너스") ? "보너스 +1표 반영 완료! ✓ (링크 복사하기)" : "페이지 링크 복사하기";
                     }, 2000);
                 });
             } else {
                 prompt("아래 링크를 복사하세요:", pageUrl);
             }
-        };
+        }
+
+        copyBtn.onclick = copyLink;
 
         modal.querySelectorAll(".arena-social-btn").forEach(function (btn) {
             btn.onclick = function () {
                 const target = btn.getAttribute("data-social");
+                grantBonusIfEligible();
                 if (target === "x") {
                     window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText) + "&url=" + encodeURIComponent(pageUrl), "_blank");
                 } else if (target === "threads") {
                     window.open("https://www.threads.net/intent/post?text=" + encodeURIComponent(shareText + " " + pageUrl), "_blank");
                 } else {
-                    copyBtn.click();
+                    copyLink();
                 }
             };
         });
@@ -116,13 +171,20 @@
             const storageKey = "carissue_arena_" + matchId;
             const isMainCard = container.classList.contains("bigmatch-card");
 
-            let state = { a: initA, b: initB, voted: null };
+            let state = { a: initA, b: initB, voted: null, votedAt: 0, bonusUsed: false };
             try {
                 const saved = JSON.parse(localStorage.getItem(storageKey));
                 if (saved && typeof saved.a === "number" && typeof saved.b === "number") {
-                    state = saved;
+                    state = Object.assign(state, saved);
                 }
             } catch (e) {}
+
+            // 24시간 경과 시 일일 투표 잠금 해제
+            if (state.voted && state.votedAt && Date.now() - state.votedAt >= DAY_MS) {
+                state.voted = null;
+                state.votedAt = 0;
+                state.bonusUsed = false;
+            }
 
             const btns = container.querySelectorAll("[data-choice]");
             const pickBtns = container.querySelectorAll("button[data-choice]");
@@ -137,6 +199,18 @@
                 b: { name: pickBtns[1] ? (pickBtns[1].querySelector(".vs-pick-name")?.textContent || pickBtns[1].textContent.trim()) : "B", persona: "당신의 선택이 반영되었습니다!" },
                 reviewUrl: "/review.html"
             };
+
+            function getCurrentPcts() {
+                const total = state.a + state.b;
+                const pctA = total > 0 ? Math.round((state.a / total) * 100) : 50;
+                return { pctA, pctB: 100 - pctA, total };
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify(state));
+                } catch (e) {}
+            }
 
             function renderReaction(pctA, pctB) {
                 if (!isMainCard || !state.voted) return;
@@ -163,15 +237,17 @@
                     </div>
                 `;
                 box.querySelector(".reaction-share-btn").addEventListener("click", function () {
-                    openShareModal(picked.name, pickedPct);
+                    const p = getCurrentPcts();
+                    openShareModal({
+                        mode: "first",
+                        carName: picked.name,
+                        pct: state.voted === "a" ? p.pctA : p.pctB
+                    });
                 });
             }
 
             function render() {
-                const total = state.a + state.b;
-                const pctA = total > 0 ? Math.round((state.a / total) * 100) : 50;
-                const pctB = 100 - pctA;
-
+                const { pctA, pctB, total } = getCurrentPcts();
                 if (barA) barA.style.width = pctA + "%";
                 if (barB) barB.style.width = pctB + "%";
                 if (labelA) labelA.textContent = meta.a.name.split("(")[0] + " " + pctA + "%";
@@ -188,49 +264,72 @@
             btns.forEach(function (btn) {
                 btn.addEventListener("click", function () {
                     const choice = btn.getAttribute("data-choice");
-                    if (state.voted !== choice) {
-                        if (state.voted === "a" && state.a > 0) state.a -= 1;
-                        if (state.voted === "b" && state.b > 0) state.b -= 1;
+                    const isAlreadyVoted = Boolean(state.voted);
+
+                    if (!isAlreadyVoted) {
+                        // 첫 투표: 즉시 카운트 반영 + 공유 모달 자동 오픈
                         state[choice] = (state[choice] || 0) + 1;
                         state.voted = choice;
-                        try {
-                            localStorage.setItem(storageKey, JSON.stringify(state));
-                        } catch (e) {}
+                        state.votedAt = Date.now();
+                        state.bonusUsed = false;
+                        saveState();
+                        render();
+
+                        const p = getCurrentPcts();
+                        const picked = choice === "a" ? meta.a : meta.b;
+                        openShareModal({
+                            mode: "first",
+                            carName: picked.name,
+                            pct: choice === "a" ? p.pctA : p.pctB
+                        });
+                    } else {
+                        // 24시간 내 재클릭: 추가 투표권(바이럴 공유) 모달 오픈
+                        const p = getCurrentPcts();
+                        const picked = state.voted === "a" ? meta.a : meta.b;
+                        openShareModal({
+                            mode: "already",
+                            carName: picked.name,
+                            pct: state.voted === "a" ? p.pctA : p.pctB,
+                            bonusUsed: state.bonusUsed,
+                            getPct: function () {
+                                const np = getCurrentPcts();
+                                return state.voted === "a" ? np.pctA : np.pctB;
+                            },
+                            onBonus: function () {
+                                if (state.bonusUsed) return false;
+                                state[state.voted] = (state[state.voted] || 0) + 1;
+                                state.bonusUsed = true;
+                                saveState();
+                                render();
+                                return true;
+                            }
+                        });
                     }
-                    render();
                 });
             });
 
             render();
         });
+
+        // Solid Comics Yellow Highlighter Scroll Trigger (30% from bottom)
+        const targets = document.querySelectorAll(".post-content strong, .post-content mark, .comic-highlight");
+        if (targets.length) {
+            if (!("IntersectionObserver" in window)) {
+                targets.forEach(function (el) { el.classList.add("is-highlighted"); });
+            } else {
+                const observer = new IntersectionObserver(
+                    function (entries) {
+                        entries.forEach(function (entry) {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add("is-highlighted");
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    },
+                    { rootMargin: "0px 0px -30% 0px", threshold: 0.05 }
+                );
+                targets.forEach(function (el) { observer.observe(el); });
+            }
+        }
     });
 })();
-
-/* Solid Comics Yellow Highlighter Scroll Trigger (30% from bottom) */
-document.addEventListener("DOMContentLoaded", function () {
-    const targets = document.querySelectorAll(".post-content strong, .post-content mark, .comic-highlight");
-    if (!targets.length) return;
-
-    if (!("IntersectionObserver" in window)) {
-        targets.forEach(function (el) {
-            el.classList.add("is-highlighted");
-        });
-        return;
-    }
-
-    const observer = new IntersectionObserver(
-        function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add("is-highlighted");
-                    observer.unobserve(entry.target);
-                }
-            });
-        },
-        { rootMargin: "0px 0px -30% 0px", threshold: 0.05 }
-    );
-
-    targets.forEach(function (el) {
-        observer.observe(el);
-    });
-});

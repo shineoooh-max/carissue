@@ -2216,3 +2216,35 @@ img {
 .comic-highlight.is-highlighted {
     background-size: 100% 88%;
 }
+
+/* 24h 중복 클릭 모달 서브 문구 & 보너스 투표 토스트 */
+.arena-share-sub {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink-muted);
+    margin: -6px 0 12px;
+}
+
+.arena-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%) translateY(20px);
+    z-index: 11000;
+    background: var(--ink-black);
+    color: var(--comic-yellow);
+    border: 3px solid var(--comic-yellow);
+    box-shadow: 4px 4px 0 var(--marvel-red);
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 900;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+}
+
+.arena-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
