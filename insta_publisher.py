@@ -1,5 +1,6 @@
 # insta_publisher.py - CARISSUE 인스타그램(@carissuemag) 3장 캐러셀 자동 생성 및 Graph API v27.0 발행기
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -30,6 +31,45 @@ EXCLUDED_CONTAINER_CLASSES = {
     "inline-rival-card", "related-wrap", "sidebar-wrap", "google-pref-wrap",
     "ad-in-article", "ad-bottom", "ad-multiplex", "poll-widget", "copyright-notice",
 }
+
+EXCLUDED_PARENT_TOKENS = (
+    "related", "recommend", "popular", "sidebar", "footer", "header", "nav",
+    "banner", "card", "inline-rival", "rival", "poll", "widget", "sponsor",
+    "promo", "author", "reporter", "journalist", "profile", "more-news",
+    "read-more", "also-read", "trending", "ranking",
+)
+AD_TOKEN_RE = re.compile(r"(?:^|[\s_-])ads?(?:$|[\s_-])|adslot|adbox|advert|adsense", re.I)
+
+CAR_BRAND_MODEL_GROUPS = [
+    ("hyundai", ("현대", "현대차", "hyundai", "아이오닉", "ioniq", "그랜저", "grandeur", "싼타페", "santafe", "아반떼", "elantra", "쏘나타", "sonata", "팰리세이드", "palisade", "투싼", "tucson", "코나", "kona", "캐스퍼", "casper")),
+    ("kia", ("기아", "kia", "쏘렌토", "sorento", "카니발", "carnival", "스포티지", "sportage", "셀토스", "seltos", "k8", "k5", "k9", "ev3", "ev6", "ev9", "타스만", "tasman")),
+    ("genesis", ("제네시스", "genesis", "gv60", "gv70", "gv80", "gv90", "g70", "g80", "g90")),
+    ("tesla", ("테슬라", "tesla", "사이버캡", "cybercab", "사이버트럭", "cybertruck", "모델y", "model-y", "model y", "모델3", "model-3", "model 3", "모델s", "모델x")),
+    ("bmw", ("bmw", "비엠더블유", "5시리즈", "3시리즈", "7시리즈", "x5", "x3", "x7", "ix")),
+    ("mercedes", ("벤츠", "메르세데스", "mercedes", "benz", "e클래스", "s클래스", "c클래스", "glc", "gle", "gls", "amg")),
+    ("audi", ("아우디", "audi", "q4", "q6", "q7", "q8", "sq9", "a6", "e-tron", "이트론")),
+    ("porsche", ("포르쉐", "porsche", "911", "gt3", "박스터", "boxster", "카이엔", "cayenne", "타이칸", "taycan", "마칸", "macan", "파나메라", "panamera")),
+    ("toyota", ("토요타", "도요타", "toyota", "랜드크루저", "land-cruiser", "land cruiser", "캠리", "camry", "라브4", "rav4", "프리우스", "prius", "수프라", "supra")),
+    ("lexus", ("렉서스", "lexus", "es300", "rx", "nx", "lx")),
+    ("subaru", ("스바루", "subaru", "크로스트렉", "crosstrek", "레보그", "levorg", "wrx", "brz", "포레스터", "forester")),
+    ("nissan", ("닛산", "nissan", "프론티어", "frontier", "gt-r", "gtr", "알티마", "로그", "패스파인더")),
+    ("ford", ("포드", "ford", "머스탱", "mustang", "브롱코", "bronco", "익스플로러", "explorer", "f-150")),
+    ("chevrolet", ("쉐보레", "chevrolet", "chevy", "콜벳", "corvette", "카마로", "트랙스", "트레일블레이저")),
+    ("volvo", ("볼보", "volvo", "xc40", "xc60", "xc90", "ex30", "ex90")),
+    ("volkswagen", ("폭스바겐", "volkswagen", "골프", "티구안", "tiguan", "id.4", "투아렉")),
+    ("honda", ("혼다", "honda", "시빅", "civic", "어코드", "accord", "cr-v", "프렐류드", "prelude")),
+    ("ferrari", ("페라리", "ferrari")),
+    ("lamborghini", ("람보르기니", "lamborghini", "우루스", "레부엘토", "테메라리오")),
+    ("landrover", ("랜드로버", "land-rover", "land rover", "레인지로버", "디펜더", "defender")),
+    ("jeep", ("지프", "jeep", "랭글러", "wrangler", "체로키", "cherokee")),
+    ("rivian", ("리비안", "rivian", "r1s", "r1t", "r2")),
+    ("lucid", ("루시드", "lucid", "그래비티", "gravity")),
+    ("xiaomi", ("샤오미", "xiaomi", "su7", "yu7")),
+    ("byd", ("byd", "비야디", "아토3", "atto3", "씰")),
+    ("renault", ("르노", "renault", "그랑 콜레오스", "콜레오스", "koleos")),
+    ("kgm", ("kgm", "kg모빌리티", "토레스", "액티언", "무쏘")),
+    ("astonmartin", ("애스턴마틴", "aston-martin", "aston martin", "발할라", "valhalla", "밴티지")),
+]
 
 CAPTION_PROFILE_CTA = "👉 자세한 제원·가격 비교는 프로필 링크(@carissuemag)에서 확인하세요!"
 
@@ -84,22 +124,71 @@ def get_img_fingerprint(img_url):
     return f"{stem}{id_part}" if stem else img_url
 
 
+def _matched_brand_groups(text):
+    low = (text or "").lower()
+    if not low:
+        return set()
+    matched = set()
+    for group_id, keywords in CAR_BRAND_MODEL_GROUPS:
+        for kw in keywords:
+            if kw.isascii():
+                if re.search(rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])", low):
+                    matched.add(group_id)
+                    break
+            else:
+                if kw in low:
+                    matched.add(group_id)
+                    break
+    return matched
+
+
+def is_unrelated_brand_image(img_hint_text, article_context):
+    """이미지 alt/캡션/파일명이 기사 본문 브랜드와 무관한 타 브랜드·차종을 명시하면 True"""
+    if not img_hint_text or not article_context:
+        return False
+    img_brands = _matched_brand_groups(img_hint_text)
+    if not img_brands:
+        return False
+    article_brands = _matched_brand_groups(article_context)
+    if not article_brands:
+        return False
+    return len(img_brands & article_brands) == 0
+
+
+def _is_inside_other_article_link(tag):
+    """다른 기사 페이지로 이동하는 <a href> 내부 썸네일 이미지 차단"""
+    a_tag = tag.find_parent("a")
+    if not a_tag:
+        return False
+    href = (a_tag.get("href") or "").strip()
+    if not href or href.startswith(("#", "javascript:")):
+        return False
+    if re.search(r"\.(jpe?g|png|webp|avif|bmp)(?:\?.*)?$", href, re.I):
+        return False
+    return True
+
+
 def _is_inside_excluded_container(tag):
     for parent in tag.parents:
+        if not getattr(parent, "get", None):
+            continue
+        if parent.name in ("header", "footer", "aside", "nav"):
+            return True
         classes = parent.get("class") or []
         if any(c in EXCLUDED_CONTAINER_CLASSES for c in classes):
             return True
-        if parent.name in ("header", "footer", "aside", "nav"):
+        p_attrs = (" ".join(classes) + " " + (parent.get("id") or "")).lower()
+        if any(tok in p_attrs for tok in EXCLUDED_PARENT_TOKENS) or AD_TOKEN_RE.search(p_attrs):
             return True
     return False
 
 
-def extract_article_images(soup, max_images=3):
-    """기사 HTML에서 광고·아이콘·배너·라이벌위젯을 제외한 고해상도 차량 이미지 최대 3장 수집"""
+def extract_article_images(soup, max_images=3, article_context=""):
+    """기사 HTML에서 관련·추천·배너·라이벌·타브랜드 이미지를 철저히 배제하고 순수 본문 차량 사진 최대 3장 수집"""
     imgs = []
     seen_fps = set()
 
-    def add_url(u):
+    def add_url(u, alt_text="", caption="", check_brand=True):
         if not u or len(imgs) >= max_images:
             return
         u = u.strip()
@@ -115,34 +204,56 @@ def extract_article_images(soup, max_images=3):
             return
         if u.startswith("//"):
             u = "https:" + u
+        if check_brand and article_context:
+            url_slug = os.path.basename(urlparse(u).path)
+            hint_blob = f"{alt_text} {caption} {url_slug}".strip()
+            if is_unrelated_brand_image(hint_blob, article_context):
+                return
         fp = get_img_fingerprint(u)
         if fp in seen_fps:
             return
         seen_fps.add(fp)
         imgs.append(u)
 
-    # 1순위: 기사 대표 이미지
+    # 1순위: 기사 대표 이미지 (가장 확실한 메인 차량 사진)
     feat = soup.select_one(".featured-img-wrap img")
     if feat:
-        add_url(feat.get("src") or feat.get("data-src"))
+        add_url(feat.get("src") or feat.get("data-src"), alt_text=feat.get("alt") or "", check_brand=False)
 
-    # 2순위: 기사 본문 figure.content-img 차량 이미지
-    for img_tag in soup.select("figure.content-img img"):
-        if len(imgs) >= max_images:
-            break
-        add_url(img_tag.get("data-src") or img_tag.get("src"))
-
-    # 3순위: 기사 본문 내 일반 <img> (라이벌 위젯·광고·추천박스 철저히 제외)
+    # 2순위: 순수 기사 본문 figure.content-img 차량 이미지
     article_el = soup.find("article", class_="post-content") or soup.find("article")
-    if article_el and len(imgs) < max_images:
-        for img_tag in article_el.find_all("img"):
+    if article_el:
+        for fig in article_el.select("figure.content-img"):
             if len(imgs) >= max_images:
                 break
-            if _is_inside_excluded_container(img_tag):
+            if _is_inside_excluded_container(fig):
                 continue
-            add_url(img_tag.get("data-src") or img_tag.get("src"))
+            img_tag = fig.find("img")
+            if not img_tag or _is_inside_other_article_link(img_tag):
+                continue
+            cap_el = fig.find("figcaption")
+            cap_txt = cap_el.get_text(" ", strip=True) if cap_el else ""
+            add_url(
+                img_tag.get("data-src") or img_tag.get("src"),
+                alt_text=img_tag.get("alt") or "",
+                caption=cap_txt,
+                check_brand=True,
+            )
 
-    # 4순위: JSON-LD NewsArticle.image 배열 (본문에 미노출된 추가 원문 사진 보강)
+        # 3순위: 기사 본문 내 일반 <img> (추천·관련·카드·링크 썸네일 철저 제외)
+        if len(imgs) < max_images:
+            for img_tag in article_el.find_all("img"):
+                if len(imgs) >= max_images:
+                    break
+                if _is_inside_excluded_container(img_tag) or _is_inside_other_article_link(img_tag):
+                    continue
+                add_url(
+                    img_tag.get("data-src") or img_tag.get("src"),
+                    alt_text=img_tag.get("alt") or "",
+                    check_brand=True,
+                )
+
+    # 4순위: JSON-LD NewsArticle.image 배열 (타 브랜드 이미지 필터 적용)
     if len(imgs) < max_images:
         schema_script = soup.find("script", type="application/ld+json")
         if schema_script and schema_script.string:
@@ -155,15 +266,15 @@ def extract_article_images(soup, max_images=3):
                     if len(imgs) >= max_images:
                         break
                     if isinstance(u, str):
-                        add_url(u)
+                        add_url(u, check_brand=True)
             except Exception:
                 pass
 
-    # 5순위: og:image 메타 태그 폴백
-    if len(imgs) < max_images:
+    # 5순위: og:image 메타 태그 폴백 (대표 사진이 없을 때만)
+    if not imgs:
         og_img = soup.find("meta", property="og:image")
         if og_img and og_img.get("content"):
-            add_url(og_img["content"])
+            add_url(og_img["content"], check_brand=False)
 
     return imgs[:max_images]
 
@@ -348,7 +459,6 @@ def parse_article_html(fpath):
     h1 = soup.find("h1", class_="post-title") or soup.find("h1")
     sub = soup.find("div", class_="post-sub")
     cat = soup.find("span", class_="badge-red")
-    images = extract_article_images(soup, max_images=3)
     article_el = soup.find("article", class_="post-content") or soup.find("article")
     sections = _extract_article_sections(article_el)
 
@@ -364,10 +474,15 @@ def parse_article_html(fpath):
     if not h1 or not body_text:
         return None
 
+    title_txt = h1.get_text(" ", strip=True)
+    sub_txt = sub.get_text(" ", strip=True) if sub else ""
+    article_context = f"{title_txt} {sub_txt} {body_text[:1200]}"
+    images = extract_article_images(soup, max_images=3, article_context=article_context)
+
     return {
         "id": post_id,
-        "title": h1.get_text(" ", strip=True),
-        "subtitle": sub.get_text(" ", strip=True) if sub else "",
+        "title": title_txt,
+        "subtitle": sub_txt,
         "category": cat.get_text(" ", strip=True) if cat else "국내 이슈",
         "images": images,
         "sections": sections,
@@ -438,6 +553,26 @@ def build_bigmatch_caption(match_data, total_votes=0):
     return strip_urls(caption)
 
 
+def _file_sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _build_versioned_image_manifest(card_paths):
+    """각 카드 이미지의 SHA-256 해시를 기록하고 ?v=<sha8> 버전 URL을 생성해 구버전 캐시 재사용 원천 차단"""
+    urls = []
+    hashes = []
+    for p in card_paths:
+        sha = _file_sha256(p)
+        rel = p.replace(os.sep, "/")
+        urls.append(f"{config.SITE_URL}/{rel}?v={sha[:8]}")
+        hashes.append(sha)
+    return urls, hashes
+
+
 def prepare_article(state, target_post_id=None):
     item = pick_next_unpublished_article(state, target_post_id=target_post_id)
     if not item:
@@ -461,11 +596,13 @@ def prepare_article(state, target_post_id=None):
         slide3_body=summary["slide3_body"],
     )
     caption = build_article_caption(item["title"], summary["points"], summary["hashtags"])
+    image_urls, image_sha256s = _build_versioned_image_manifest(card_paths)
     manifest = {
         "mode": "article",
         "item_id": item["id"],
         "article_url": item["article_url"],
-        "image_urls": [f"{config.SITE_URL}/{p.replace(os.sep, '/')}" for p in card_paths],
+        "image_urls": image_urls,
+        "image_sha256s": image_sha256s,
         "caption": caption,
     }
     os.makedirs(os.path.dirname(PENDING_FILE), exist_ok=True)
@@ -497,11 +634,13 @@ def prepare_bigmatch(state):
     card_paths = insta_card_gen.generate_bigmatch_cards(match_data, week_key, total_votes=total_votes)
     is_low_traffic = total_votes < 10
     caption = build_bigmatch_caption(match_data, total_votes=total_votes)
+    image_urls, image_sha256s = _build_versioned_image_manifest(card_paths)
     manifest = {
         "mode": "bigmatch",
         "item_id": item_id,
         "article_url": f"{config.SITE_URL}/rivals.html",
-        "image_urls": [f"{config.SITE_URL}/{p.replace(os.sep, '/')}" for p in card_paths],
+        "image_urls": image_urls,
+        "image_sha256s": image_sha256s,
         "caption": caption,
     }
     os.makedirs(os.path.dirname(PENDING_FILE), exist_ok=True)
@@ -511,8 +650,8 @@ def prepare_bigmatch(state):
     return manifest
 
 
-def check_url_accessible(url, max_retries=16, interval_sec=15):
-    """Cloudflare Pages 빌드·배포 반영 지연을 고려해 최대 240초(15초 x 16회) GET + 캐시 우회 쿼리로 검증"""
+def check_url_accessible(url, expected_sha256=None, max_retries=16, interval_sec=15):
+    """Cloudflare Pages 빌드·배포 반영 지연을 고려해 최대 240초(15초 x 16회) GET + 캐시 우회 + SHA-256 일치 검증"""
     sep = "&" if "?" in url else "?"
     for attempt in range(1, max_retries + 1):
         bust_url = f"{url}{sep}t={int(time.time() * 1000)}"
@@ -528,8 +667,18 @@ def check_url_accessible(url, max_retries=16, interval_sec=15):
             )
             with urllib.request.urlopen(req, timeout=15) as resp:
                 if 200 <= resp.status < 300:
-                    resp.read(64)
-                    print(f"[OK] 공개 URL 접근 확인 ({attempt}/{max_retries}): {url}")
+                    body = resp.read() if expected_sha256 else resp.read(64)
+                    if expected_sha256:
+                        actual_sha = hashlib.sha256(body).hexdigest()
+                        if actual_sha != expected_sha256:
+                            print(
+                                f"[WAIT] 구버전 캐시 감지 - 최신 빌드 반영 대기 ({attempt}/{max_retries}, "
+                                f"{interval_sec}s 후 재시도): {url} (remote={actual_sha[:8]} != local={expected_sha256[:8]})"
+                            )
+                            if attempt < max_retries:
+                                time.sleep(interval_sec)
+                            continue
+                    print(f"[OK] 공개 URL 최신 파일 확인 ({attempt}/{max_retries}): {url}")
                     return True
         except Exception as e:
             print(f"[WAIT] 공개 URL 반영 대기 ({attempt}/{max_retries}, {interval_sec}s 후 재시도): {url} -> {e}")
@@ -582,10 +731,16 @@ def publish_pending(dry_run=False):
         print("[SKIP] IG_USER_ID 또는 IG_ACCESS_TOKEN이 없어 인스타 업로드를 건너뜁니다.")
         return
 
-    # 안전장치: 본사이트 기사 HTML 및 3장 이미지 공개 URL 접근 가능 여부 검증 (최대 240초 대기)
-    for url in [manifest["article_url"]] + manifest["image_urls"]:
-        if not check_url_accessible(url, max_retries=16, interval_sec=15):
-            print(f"[SKIP] 공개 URL 접근 실패로 인스타 업로드를 건너뜁니다: {url}")
+    # 안전장치: 본사이트 기사 HTML 및 3장 이미지 공개 URL 접근 + 최신 SHA-256 일치 검증 (최대 240초 대기)
+    if not check_url_accessible(manifest["article_url"], max_retries=16, interval_sec=15):
+        print(f"[SKIP] 기사 공개 URL 접근 실패로 인스타 업로드를 건너뜁니다: {manifest['article_url']}")
+        return
+
+    sha_list = manifest.get("image_sha256s") or [None] * len(manifest["image_urls"])
+    for idx, url in enumerate(manifest["image_urls"]):
+        exp_sha = sha_list[idx] if idx < len(sha_list) else None
+        if not check_url_accessible(url, expected_sha256=exp_sha, max_retries=16, interval_sec=15):
+            print(f"[SKIP] 최신 카드 이미지 공개 URL 반영 실패로 인스타 업로드를 건너뜁니다: {url}")
             return
 
     # 1단계: 자식 이미지 컨테이너 3개 생성

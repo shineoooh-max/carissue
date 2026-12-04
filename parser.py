@@ -261,21 +261,110 @@ def fetch_feed_items(feed_conf, history_set):
     return items
 
 
+CAR_BRAND_MODEL_GROUPS = [
+    ("hyundai", ("현대", "현대차", "hyundai", "아이오닉", "ioniq", "그랜저", "grandeur", "싼타페", "santafe", "아반떼", "elantra", "쏘나타", "sonata", "팰리세이드", "palisade", "투싼", "tucson", "코나", "kona", "캐스퍼", "casper")),
+    ("kia", ("기아", "kia", "쏘렌토", "sorento", "카니발", "carnival", "스포티지", "sportage", "셀토스", "seltos", "k8", "k5", "k9", "ev3", "ev6", "ev9", "타스만", "tasman")),
+    ("genesis", ("제네시스", "genesis", "gv60", "gv70", "gv80", "gv90", "g70", "g80", "g90")),
+    ("tesla", ("테슬라", "tesla", "사이버캡", "cybercab", "사이버트럭", "cybertruck", "모델y", "model-y", "model y", "모델3", "model-3", "model 3", "모델s", "모델x")),
+    ("bmw", ("bmw", "비엠더블유", "5시리즈", "3시리즈", "7시리즈", "x5", "x3", "x7", "ix")),
+    ("mercedes", ("벤츠", "메르세데스", "mercedes", "benz", "e클래스", "s클래스", "c클래스", "glc", "gle", "gls", "amg")),
+    ("audi", ("아우디", "audi", "q4", "q6", "q7", "q8", "sq9", "a6", "e-tron", "이트론")),
+    ("porsche", ("포르쉐", "porsche", "911", "gt3", "박스터", "boxster", "카이엔", "cayenne", "타이칸", "taycan", "마칸", "macan", "파나메라", "panamera")),
+    ("toyota", ("토요타", "도요타", "toyota", "랜드크루저", "land-cruiser", "land cruiser", "캠리", "camry", "라브4", "rav4", "프리우스", "prius", "수프라", "supra")),
+    ("lexus", ("렉서스", "lexus", "es300", "rx", "nx", "lx")),
+    ("subaru", ("스바루", "subaru", "크로스트렉", "crosstrek", "레보그", "levorg", "wrx", "brz", "포레스터", "forester")),
+    ("nissan", ("닛산", "nissan", "프론티어", "frontier", "gt-r", "gtr", "알티마", "로그", "패스파인더")),
+    ("ford", ("포드", "ford", "머스탱", "mustang", "브롱코", "bronco", "익스플로러", "explorer", "f-150")),
+    ("chevrolet", ("쉐보레", "chevrolet", "chevy", "콜벳", "corvette", "카마로", "트랙스", "트레일블레이저")),
+    ("volvo", ("볼보", "volvo", "xc40", "xc60", "xc90", "ex30", "ex90")),
+    ("volkswagen", ("폭스바겐", "volkswagen", "골프", "티구안", "tiguan", "id.4", "투아렉")),
+    ("honda", ("혼다", "honda", "시빅", "civic", "어코드", "accord", "cr-v", "프렐류드", "prelude")),
+    ("ferrari", ("페라리", "ferrari")),
+    ("lamborghini", ("람보르기니", "lamborghini", "우루스", "레부엘토", "테메라리오")),
+    ("landrover", ("랜드로버", "land-rover", "land rover", "레인지로버", "디펜더", "defender")),
+    ("jeep", ("지프", "jeep", "랭글러", "wrangler", "체로키", "cherokee")),
+    ("rivian", ("리비안", "rivian", "r1s", "r1t", "r2")),
+    ("lucid", ("루시드", "lucid", "그래비티", "gravity")),
+    ("xiaomi", ("샤오미", "xiaomi", "su7", "yu7")),
+    ("byd", ("byd", "비야디", "아토3", "atto3", "씰")),
+    ("renault", ("르노", "renault", "그랑 콜레오스", "콜레오스", "koleos")),
+    ("kgm", ("kgm", "kg모빌리티", "토레스", "액티언", "무쏘")),
+    ("astonmartin", ("애스턴마틴", "aston-martin", "aston martin", "발할라", "valhalla", "밴티지")),
+]
+
+
+def _matched_brand_groups(text):
+    low = (text or "").lower()
+    if not low:
+        return set()
+    matched = set()
+    for group_id, keywords in CAR_BRAND_MODEL_GROUPS:
+        for kw in keywords:
+            if kw.isascii():
+                if re.search(rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])", low):
+                    matched.add(group_id)
+                    break
+            else:
+                if kw in low:
+                    matched.add(group_id)
+                    break
+    return matched
+
+
+def is_unrelated_brand_image(img_hint_text, article_context):
+    """이미지 alt/캡션/파일명에 본문 핵심 브랜드와 전혀 무관한 타 브랜드·차종명이 명시된 경우 True"""
+    if not img_hint_text or not article_context:
+        return False
+    img_brands = _matched_brand_groups(img_hint_text)
+    if not img_brands:
+        return False
+    article_brands = _matched_brand_groups(article_context)
+    if not article_brands:
+        return False
+    # 이미지가 가리키는 브랜드/차종 중 본문에 등장하는 브랜드가 단 하나도 없으면 타 기사 이미지로 간주
+    return len(img_brands & article_brands) == 0
+
+
+def is_other_article_link(tag, current_article_url):
+    """<img>가 다른 기사/페이지로 이동하는 <a href> 내부에 있으면 True (이미지 확대 라이트박스는 허용)"""
+    a_tag = tag.find_parent("a")
+    if not a_tag:
+        return False
+    href = (a_tag.get("href") or "").strip()
+    if not href or href.startswith(("#", "javascript:")):
+        return False
+    full_href = urljoin(current_article_url, href)
+    parsed_href = urlparse(full_href)
+    # 원본 이미지 파일 자체를 여는 라이트박스 링크는 허용
+    if re.search(r"\.(jpe?g|png|webp|avif|bmp)$", parsed_href.path, re.I):
+        return False
+    # 현재 기사 URL과 동일하면 허용
+    cur_p = urlparse(current_article_url)
+    if parsed_href.netloc == cur_p.netloc and parsed_href.path.rstrip("/") == cur_p.path.rstrip("/") and parsed_href.query == cur_p.query:
+        return False
+    return True
+
+
 def extract_article_details(url, feed_img="", feed_desc="", max_images=5):
     images = []  # [{"url": ..., "caption": ...}, ...] 형태로 저장
     fp_to_idx = {}
     text_content = ""
+    article_context = ""
     safe_desc = feed_desc or ""
     is_korean_media = any(domain in url.lower() for domain in ("motorgraph.com", "carguy.kr", "autoherald.co.kr"))
 
     BAD_PARENT_TOKENS = (
         "reporter", "journalist", "profile", "author", "related", "recommend",
         "banner", "brand", "tag", "byline", "sidebar", "footer", "header",
-        "nav", "widget", "ad-", "ads", "sponsor", "promo", "share", "social",
-        "popular", "more-news", "card-list", "comment", "newsletter"
+        "nav", "widget", "sponsor", "promo", "share", "social", "popular",
+        "more-news", "card", "inline-rival", "rival", "comment", "newsletter",
+        "read-more", "also-read", "see-also", "trending", "ranking", "hot-news",
+        "most-read", "editor-pick", "article-list", "news-list", "thumb-list",
+        "poll", "next-article", "prev-article", "box-list",
     )
+    AD_TOKEN_RE = re.compile(r"(?:^|[\s_-])ads?(?:$|[\s_-])|adslot|adbox|advert|adsense", re.I)
 
-    def try_add_image(raw_src, caption="", skip_size_check=False):
+    def try_add_image(raw_src, caption="", alt_text="", skip_size_check=False, check_brand=True):
         if len(images) >= max_images:
             return
         full_url = normalize_img_url(url, raw_src)
@@ -291,6 +380,13 @@ def extract_article_details(url, feed_img="", feed_desc="", max_images=5):
 
         if is_korean_media and "/news/photo/" not in lower_u:
             return
+
+        # 타 브랜드/차종 썸네일(추천·관련 기사) 혼입 차단
+        if check_brand and article_context:
+            url_slug = os.path.basename(urlparse(full_url).path)
+            hint_blob = f"{alt_text} {caption} {url_slug}".strip()
+            if is_unrelated_brand_image(hint_blob, article_context):
+                return
 
         fp = get_img_fingerprint(full_url)
 
@@ -310,15 +406,21 @@ def extract_article_details(url, feed_img="", feed_desc="", max_images=5):
             fp_to_idx[fp] = new_idx
 
     def is_blocked_img_tag(img):
-        parent_classes = " ".join(
-            " ".join(p.get("class", [])) + " " + (p.get("id") or "")
-            for p in img.parents if getattr(p, "get", None)
-        ).lower()
-        if any(bad in parent_classes for bad in BAD_PARENT_TOKENS):
+        # 다른 기사로 연결되는 링크(<a>) 내부 썸네일 이미지 무조건 제외
+        if is_other_article_link(img, url):
             return True
 
+        for p in img.parents:
+            if not getattr(p, "get", None):
+                continue
+            if p.name in ("aside", "footer", "header", "nav"):
+                return True
+            p_attrs = (" ".join(p.get("class", [])) + " " + (p.get("id") or "")).lower()
+            if any(bad in p_attrs for bad in BAD_PARENT_TOKENS) or AD_TOKEN_RE.search(p_attrs):
+                return True
+
         img_cls = (" ".join(img.get("class", [])) + " " + (img.get("id") or "")).lower()
-        if any(bad in img_cls for bad in ("logo", "icon", "avatar", "banner", "ad-", "badge", "emoji")):
+        if any(bad in img_cls for bad in ("logo", "icon", "avatar", "banner", "badge", "emoji", "card", "thumb")) or AD_TOKEN_RE.search(img_cls):
             return True
 
         w = str(img.get("width") or "").replace("px", "").strip()
@@ -349,8 +451,11 @@ def extract_article_details(url, feed_img="", feed_desc="", max_images=5):
             if len(images) >= max_images:
                 return
             img_in_pic = pic.find("img")
+            if is_other_article_link(pic, url):
+                continue
             if img_in_pic and is_blocked_img_tag(img_in_pic):
                 continue
+            alt_text = (img_in_pic.get("alt") or img_in_pic.get("title") or "") if img_in_pic else ""
             source_tags = pic.find_all("source")
             added_from_source = False
             for source_tag in source_tags:
@@ -360,14 +465,14 @@ def extract_article_details(url, feed_img="", feed_desc="", max_images=5):
                 if best_src:
                     cap = extract_caption_from_tag(img_in_pic or pic)
                     before = len(images)
-                    try_add_image(best_src, caption=cap)
+                    try_add_image(best_src, caption=cap, alt_text=alt_text)
                     if len(images) > before:
                         added_from_source = True
                         break
             if not added_from_source and img_in_pic:
                 src = extract_src_from_img(img_in_pic)
                 cap = extract_caption_from_tag(img_in_pic)
-                try_add_image(src, caption=cap)
+                try_add_image(src, caption=cap, alt_text=alt_text)
 
         # 2) 일반 <img> 태그 수집 + 캡션 추출
         for img in container.find_all("img"):
@@ -377,18 +482,22 @@ def extract_article_details(url, feed_img="", feed_desc="", max_images=5):
                 continue
             src = extract_src_from_img(img)
             cap = extract_caption_from_tag(img)
-            try_add_image(src, caption=cap)
+            alt_text = img.get("alt") or img.get("title") or ""
+            try_add_image(src, caption=cap, alt_text=alt_text)
 
-        # 3) 지연 로딩 <noscript> 내부 <img> 보강 스캔
+        # 3) 지연 로딩 <noscript> 내부 <img> 보강 스캔 (동일 본문 컨테이너 한정)
         if len(images) < 3:
             for ns in container.find_all("noscript"):
                 if len(images) >= max_images:
                     return
+                if is_blocked_img_tag(ns):
+                    continue
                 ns_soup = BeautifulSoup(ns.decode_contents(), "html.parser")
                 for img in ns_soup.find_all("img"):
                     src = extract_src_from_img(img)
                     cap = extract_caption_from_tag(img)
-                    try_add_image(src, caption=cap)
+                    alt_text = img.get("alt") or img.get("title") or ""
+                    try_add_image(src, caption=cap, alt_text=alt_text)
                     if len(images) >= max_images:
                         return
 
@@ -397,35 +506,25 @@ def extract_article_details(url, feed_img="", feed_desc="", max_images=5):
         html = decode_html_bytes(raw_bytes)
         soup = BeautifulSoup(html, "html.parser")
 
-        # 1. og:image 메타 태그 (og:image:alt가 있으면 함께 추출)
-        og_img = soup.find("meta", property="og:image")
-        og_alt = soup.find("meta", property="og:image:alt")
-        og_caption = clean_caption_text(og_alt["content"]) if (og_alt and og_alt.get("content")) else ""
-        if og_img and og_img.get("content"):
-            try_add_image(og_img["content"], caption=og_caption, skip_size_check=True)
-
-        if not images and feed_img:
-            try_add_image(feed_img, skip_size_check=True)
-
-        # 2. 순수 기사 본문 영역 스캔 (동일한 1번 이미지의 본문 캡션도 여기서 자동 매칭됨)
+        # 순수 기사 본문 영역만 우선 특정 (추천·관련·사이드바·페이지 전체 탐색 금지)
         article_elem = (
             soup.find("div", id=re.compile(r"article-view-content-div|articleBody|news_body_area|postBody", re.I))
             or soup.find("div", class_=re.compile(r"article-body|article-content|article__body|m1-article-body|entry-content|post-content|view-content|content-body|story-body", re.I))
             or soup.find("article")
-            or soup.find("main")
         )
 
+        # 본문 텍스트와 제목을 먼저 추출해 브랜드/차종 일치 검증용 컨텍스트 구축
+        page_title = ""
+        h1_el = soup.find("h1")
+        og_title = soup.find("meta", property="og:title")
+        if h1_el:
+            page_title = h1_el.get_text(" ", strip=True)
+        elif og_title and og_title.get("content"):
+            page_title = og_title["content"].strip()
+        elif soup.title and soup.title.string:
+            page_title = soup.title.string.strip()
+
         if article_elem:
-            scan_container_images(article_elem)
-
-            # 본문 내 이미지가 3장 미만이면 기사 내 갤러리/슬라이더 컨테이너 추가 탐색
-            if len(images) < 3:
-                scope = soup.find("article") or soup.find("main") or soup
-                for gal in scope.find_all(["div", "section", "figure"], class_=re.compile(r"gallery|photo-list|slider|swiper|carousel|media", re.I)):
-                    scan_container_images(gal)
-                    if len(images) >= max_images:
-                        break
-
             paragraphs = [
                 p.get_text().strip()
                 for p in article_elem.find_all(["p", "h2", "h3"])
@@ -435,6 +534,22 @@ def extract_article_details(url, feed_img="", feed_desc="", max_images=5):
 
         if (not text_content or len(text_content) < 80) and safe_desc:
             text_content = BeautifulSoup(safe_desc, "html.parser").get_text().strip()
+
+        article_context = f"{page_title} {text_content[:1200]}".strip()
+
+        # 1. og:image 메타 태그 (대표 이미지 1순위)
+        og_img = soup.find("meta", property="og:image")
+        og_alt = soup.find("meta", property="og:image:alt")
+        og_caption = clean_caption_text(og_alt["content"]) if (og_alt and og_alt.get("content")) else ""
+        if og_img and og_img.get("content"):
+            try_add_image(og_img["content"], caption=og_caption, skip_size_check=True, check_brand=False)
+
+        if not images and feed_img:
+            try_add_image(feed_img, skip_size_check=True, check_brand=False)
+
+        # 2. 순수 기사 본문 컨테이너 내부만 스캔 (외부 갤러리/추천 영역 스캔 금지)
+        if article_elem:
+            scan_container_images(article_elem)
 
     except Exception as e:
         print(f"본문 파싱 예외: {e}")

@@ -693,6 +693,13 @@ def get_fallback_bg():
 
 
 def save_card_jpeg(canvas, out_path):
+    """기존 구버전 파일이 남아 있더라도 무조건 최신 에디토리얼 레이아웃으로 강제 덮어쓰기"""
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    if os.path.exists(out_path):
+        try:
+            os.remove(out_path)
+        except OSError:
+            pass
     canvas.convert("RGB").save(out_path, "JPEG", quality=95, subsampling=0, optimize=True)
 
 
