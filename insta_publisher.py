@@ -76,6 +76,48 @@ def extract_summary_with_gemini(title, body_text):
     return fallback
 
 
+BLOCKED_IMG_KEYWORDS = (
+    "logo", "icon", "banner", "btn", "favicon", "avatar", "ad_",
+    "blank", "placeholder", "spinner", "pixel", "sprite", "sns", "share",
+)
+
+
+def extract_article_images(soup, max_images=3):
+    """기사 HTML에서 광고·아이콘·배너를 제외한 고해상도 차량 이미지 최대 3장 수집"""
+    imgs = []
+    seen = set()
+
+    def add_url(u):
+        if not u:
+            return
+        u = u.strip()
+        if not u or u.startswith("data:") or u in seen:
+            return
+        low = u.lower()
+        if any(k in low for k in BLOCKED_IMG_KEYWORDS):
+            return
+        if low.endswith((".svg", ".gif")):
+            return
+        seen.add(u)
+        imgs.append(u)
+
+    og_img = soup.find("meta", property="og:image")
+    if og_img and og_img.get("content"):
+        add_url(og_img["content"])
+
+    feat = soup.select_one(".featured-img-wrap img")
+    if feat and feat.get("src"):
+        add_url(feat["src"])
+
+    for img_tag in soup.select("article.post-content img, figure.content-img img"):
+        if len(imgs) >= max_images:
+            break
+        src = img_tag.get("src") or img_tag.get("data-src")
+        add_url(src)
+
+    return imgs[:max_images]
+
+
 def pick_next_unpublished_article(state):
     published = set(state.get("articles", []))
     if not os.path.exists(config.POSTS_DIR):
@@ -94,7 +136,7 @@ def pick_next_unpublished_article(state):
         h1 = soup.find("h1", class_="post-title") or soup.find("h1")
         sub = soup.find("div", class_="post-sub")
         cat = soup.find("span", class_="badge-red")
-        og_img = soup.find("meta", property="og:image")
+        images = extract_article_images(soup, max_images=3)
         article_el = soup.find("article", class_="post-content") or soup.find("article")
         body_text = "\n".join(p.get_text().strip() for p in (article_el.find_all("p") if article_el else []) if p.get_text().strip())
         if not h1 or not body_text:
@@ -104,7 +146,7 @@ def pick_next_unpublished_article(state):
             "title": h1.get_text().strip(),
             "subtitle": sub.get_text().strip() if sub else "",
             "category": cat.get_text().strip() if cat else "국내 이슈",
-            "thumb": og_img["content"].strip() if (og_img and og_img.get("content")) else "",
+            "images": images,
             "body": body_text,
             "article_url": f"{config.SITE_URL}/posts/{post_id}.html",
         }
@@ -116,14 +158,14 @@ def prepare_article(state):
     if not item:
         print("[INFO] 새로 발행할 미게시 기사가 없습니다.")
         return None
-    print(f"[PREPARE] 기사 카드뉴스 생성: {item['id']} - {item['title']}")
+    print(f"[PREPARE] 기사 카드뉴스 생성: {item['id']} - {item['title']} (수집 이미지 {len(item['images'])}장)")
     summary = extract_summary_with_gemini(item["title"], item["body"])
     card_paths = insta_card_gen.generate_article_cards(
         item["id"],
         item["title"],
         item["subtitle"],
         item["category"],
-        item["thumb"],
+        item["images"],
         summary["points"],
         summary["conclusion"],
     )
@@ -133,8 +175,7 @@ def prepare_article(state):
         f"01. {summary['points'][0]}\n"
         f"02. {summary['points'][1]}\n"
         f"03. {summary['points'][2]}\n\n"
-        f"👉 자세한 제원·가격 비교는 프로필 링크(@carissuemag)에서 확인하세요!\n"
-        f"{item['article_url']}\n\n"
+        f"👉 자세한 제원·가격 비교는 프로필 링크(@carissuemag)에서 확인하세요!\n\n"
         f"{hashtags_str}"
     )
     manifest = {
@@ -182,8 +223,7 @@ def prepare_bigmatch(state):
         f"{status_line}\n"
         f"• {match_data['short_a']}: {match_data['sub_a']}\n"
         f"• {match_data['short_b']}: {match_data['sub_b']}\n\n"
-        f"👉 지금 프로필 링크(@carissuemag)에서 직접 투표하고 제원·실구매가 비교를 확인하세요!\n"
-        f"{config.SITE_URL}/rivals.html\n\n"
+        f"👉 자세한 제원·가격 비교는 프로필 링크(@carissuemag)에서 확인하세요!\n\n"
         f"#CARISSUE #자동차라이벌전 #빅매치투표 #{match_data['short_a'].replace(' ', '')} #{match_data['short_b'].replace(' ', '')} #카스타그램"
     )
     manifest = {
