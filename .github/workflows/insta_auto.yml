@@ -1,0 +1,102 @@
+name: Instagram Carousel Auto Publisher
+
+on:
+  schedule:
+    # 기사 카드뉴스: KST 09:00, 10:00 (UTC 00:00, 01:00) / KST 18:00, 19:00 (UTC 09:00, 10:00)
+    - cron: '0 0,1,9,10 * * *'
+    # 주간 빅매치 카드뉴스: 매주 일요일 KST 20:00 (UTC 일요일 11:00)
+    - cron: '0 11 * * 0'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '발행 모드 (article: 최신 기사 1건 / bigmatch: 이번 주 빅매치)'
+        required: true
+        default: 'article'
+        type: choice
+        options:
+          - article
+          - bigmatch
+      dry_run:
+        description: '테스트 모드 (체크 시 카드뉴스 이미지만 생성하고 인스타 업로드 생략)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  publish-instagram:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install Korean Fonts and Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-nanum
+          pip install -q -U google-genai beautifulsoup4 Pillow
+
+      - name: Determine Mode
+        id: mode_step
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "MODE=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" = "0 11 * * 0" ]; then
+            echo "MODE=bigmatch" >> $GITHUB_OUTPUT
+          else
+            echo "MODE=article" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Prepare 3-Slide Card News Images
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python -m py_compile insta_card_gen.py insta_publisher.py
+          python -u insta_publisher.py --mode "${{ steps.mode_step.outputs.MODE }}" --step prepare
+
+      - name: Commit and Push Card Images for Public URL Hosting
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/insta_cards/ data/
+          if git diff --staged --quiet; then
+            echo "No new card images to push."
+          else
+            git commit -m "Auto: generate Instagram carousel cards"
+            git push origin main
+          fi
+
+      - name: Publish 3-Slide Carousel to Instagram (Graph API v27.0)
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python -u insta_publisher.py --mode "${{ steps.mode_step.outputs.MODE }}" --step publish --dry-run
+          else
+            python -u insta_publisher.py --mode "${{ steps.mode_step.outputs.MODE }}" --step publish
+          fi
+
+      - name: Commit and Push Published State
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --staged --quiet; then
+            echo "No state changes to commit."
+          else
+            git commit -m "Auto: update Instagram published state"
+            git push origin main
+          fi
