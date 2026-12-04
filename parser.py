@@ -12,11 +12,14 @@ import config
 
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
 BLOCKED_IMG_KEYWORDS = [
-    "logo", "icon", "banner", "btn", "favicon", "avatar", "ad_",
-    "blank", "placeholder", "spinner", "loading", "1x1", "pixel",
-    "sprite", "sns", "share", "button", "badge", "author", "profile",
+    "logo", "icon", "banner", "btn", "favicon", "avatar", "ad_", "ads/",
+    "advert", "adsense", "doubleclick", "googlesyndication", "sponsor", "promo",
+    "blank", "placeholder", "spinner", "loading", "1x1", "pixel", "tracking",
+    "analytics", "sprite", "sns", "share", "button", "badge", "author", "profile",
     "noimage", "no-image", "default", "reporter", "journalist", "brand",
-    "emblem", "ci_", "bi_", "thumb_s", "/skin/", "/common/", "/layout/"
+    "emblem", "ci_", "bi_", "thumb_s", "watermark", "play-button", "widget",
+    "/skin/", "/common/", "/layout/", "/assets/vs/",
+    "facebook", "twitter", "instagram", "youtube_thumb", "kakao", "naver"
 ]
 
 
@@ -91,9 +94,20 @@ def extract_best_from_srcset(srcset_val):
 def get_img_fingerprint(img_url):
     parsed = urlparse(img_url)
     path = parsed.path
+
+    # Motor1 / InsideEVs CDN 동일 이미지 ID 통합 (s1/s2/s3 사이즈 변형 중복 제거)
+    mgl_match = re.search(r"/images/mgl/([a-zA-Z0-9]+)/", path)
+    if mgl_match:
+        return f"mgl_{mgl_match.group(1).lower()}"
+
     fname = os.path.basename(path).lower()
-    fname = re.sub(r"-\d+x\d+(?=\.[a-z]+$)", "", fname)
-    fname = re.sub(r"_(thumb|small|medium|large|s|m|l)(?=\.[a-z]+$)", "", fname)
+    # 확장자 제거 (.jpg / .webp 동일 사진 중복 방지)
+    stem = re.sub(r"\.(jpe?g|png|webp|avif|jfif)$", "", fname)
+    # Carscoops 등 선행 사이즈 프리픽스 제거 (l-intro-123 -> intro-123)
+    stem = re.sub(r"^(?:xl|l|m|s|thumb|small|medium|large)-", "", stem)
+    # 후행 해상도/사이즈 접미사 제거
+    stem = re.sub(r"[-_]\d+x\d+$", "", stem)
+    stem = re.sub(r"[-_](?:thumb|small|medium|large|scaled|s|m|l)$", "", stem)
 
     qs = parse_qs(parsed.query)
     id_part = ""
@@ -102,21 +116,31 @@ def get_img_fingerprint(img_url):
             id_part = f"_{key}={qs[key][0]}"
             break
 
-    return f"{fname}{id_part}" if fname else img_url
+    return f"{stem}{id_part}" if stem else img_url
 
 
-def is_valid_large_image(img_url, min_width=450):
+def is_valid_large_image(img_url, min_width=450, min_height=220):
     try:
         req = urllib.request.Request(
             img_url,
             headers={"User-Agent": USER_AGENT, "Range": "bytes=0-32768"}
         )
         with urllib.request.urlopen(req, timeout=15) as resp:
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            if ctype and not ctype.startswith("image/") and "octet-stream" not in ctype:
+                return False
             data = resp.read(32768)
+
+        def check_dims(w, h):
+            if w < min_width or h < min_height:
+                return False
+            ratio = w / max(1, h)
+            # 광고 띠배너(너무 납작)나 세로 띠배너 제외
+            return 0.45 <= ratio <= 3.6
 
         if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
             w, h = struct.unpack(">II", data[16:24])
-            return w >= min_width and h >= 220
+            return check_dims(w, h)
 
         if data[:2] == b"\xff\xd8":
             idx = 2
@@ -127,11 +151,13 @@ def is_valid_large_image(img_url, min_width=450):
                 marker = data[idx + 1]
                 if marker in (0xC0, 0xC1, 0xC2):
                     h, w = struct.unpack(">HH", data[idx + 5:idx + 9])
-                    return w >= min_width and h >= 220
+                    return check_dims(w, h)
                 if marker in (0xD8, 0xD9, 0x01) or (0xD0 <= marker <= 0xD7):
                     idx += 2
                     continue
                 seg_len = struct.unpack(">H", data[idx + 2:idx + 4])[0]
+                if seg_len < 2:
+                    break
                 idx += 2 + seg_len
 
         if data[:4] == b"RIFF" and data[8:12] == b"WEBP" and len(data) >= 30:
@@ -139,7 +165,15 @@ def is_valid_large_image(img_url, min_width=450):
             if chunk == b"VP8X" and len(data) >= 30:
                 w = int.from_bytes(data[24:27], "little") + 1
                 h = int.from_bytes(data[27:30], "little") + 1
-                return w >= min_width and h >= 220
+                return check_dims(w, h)
+            if chunk == b"VP8 " and len(data) >= 30 and data[23:26] == b"\x9d\x01\x2a":
+                raw_w, raw_h = struct.unpack("<HH", data[26:30])
+                return check_dims(raw_w & 0x3FFF, raw_h & 0x3FFF)
+            if chunk == b"VP8L" and len(data) >= 25 and data[20] == 0x2F:
+                bits = int.from_bytes(data[21:25], "little")
+                w = (bits & 0x3FFF) + 1
+                h = ((bits >> 14) & 0x3FFF) + 1
+                return check_dims(w, h)
 
         return len(data) >= 15360
     except Exception:
@@ -227,14 +261,23 @@ def fetch_feed_items(feed_conf, history_set):
     return items
 
 
-def extract_article_details(url, feed_img="", feed_desc=""):
+def extract_article_details(url, feed_img="", feed_desc="", max_images=5):
     images = []  # [{"url": ..., "caption": ...}, ...] 형태로 저장
     fp_to_idx = {}
     text_content = ""
     safe_desc = feed_desc or ""
     is_korean_media = any(domain in url.lower() for domain in ("motorgraph.com", "carguy.kr", "autoherald.co.kr"))
 
+    BAD_PARENT_TOKENS = (
+        "reporter", "journalist", "profile", "author", "related", "recommend",
+        "banner", "brand", "tag", "byline", "sidebar", "footer", "header",
+        "nav", "widget", "ad-", "ads", "sponsor", "promo", "share", "social",
+        "popular", "more-news", "card-list", "comment", "newsletter"
+    )
+
     def try_add_image(raw_src, caption="", skip_size_check=False):
+        if len(images) >= max_images:
+            return
         full_url = normalize_img_url(url, raw_src)
         if not full_url or not full_url.startswith("http"):
             return
@@ -266,51 +309,88 @@ def extract_article_details(url, feed_img="", feed_desc=""):
         if fp:
             fp_to_idx[fp] = new_idx
 
+    def is_blocked_img_tag(img):
+        parent_classes = " ".join(
+            " ".join(p.get("class", [])) + " " + (p.get("id") or "")
+            for p in img.parents if getattr(p, "get", None)
+        ).lower()
+        if any(bad in parent_classes for bad in BAD_PARENT_TOKENS):
+            return True
+
+        img_cls = (" ".join(img.get("class", [])) + " " + (img.get("id") or "")).lower()
+        if any(bad in img_cls for bad in ("logo", "icon", "avatar", "banner", "ad-", "badge", "emoji")):
+            return True
+
+        w = str(img.get("width") or "").replace("px", "").strip()
+        h = str(img.get("height") or "").replace("px", "").strip()
+        if w.isdigit() and int(w) < 300:
+            return True
+        if h.isdigit() and int(h) < 180:
+            return True
+        return False
+
+    def extract_src_from_img(img):
+        return (
+            img.get("data-full-src")
+            or img.get("data-original")
+            or img.get("data-lazy-src")
+            or img.get("data-src")
+            or img.get("data-img-url")
+            or extract_best_from_srcset(img.get("data-srcset") or img.get("srcset"))
+            or img.get("src")
+        )
+
     def scan_container_images(container):
-        if not container:
+        if not container or len(images) >= max_images:
             return
+
         # 1) <picture> 내부 고화질 원본 수집
         for pic in container.find_all("picture"):
-            source_tag = pic.find("source")
+            if len(images) >= max_images:
+                return
             img_in_pic = pic.find("img")
-            if source_tag:
+            if img_in_pic and is_blocked_img_tag(img_in_pic):
+                continue
+            source_tags = pic.find_all("source")
+            added_from_source = False
+            for source_tag in source_tags:
                 best_src = extract_best_from_srcset(
                     source_tag.get("data-srcset") or source_tag.get("srcset")
                 )
                 if best_src:
                     cap = extract_caption_from_tag(img_in_pic or pic)
+                    before = len(images)
                     try_add_image(best_src, caption=cap)
-                    if len(images) >= 5:
-                        return
+                    if len(images) > before:
+                        added_from_source = True
+                        break
+            if not added_from_source and img_in_pic:
+                src = extract_src_from_img(img_in_pic)
+                cap = extract_caption_from_tag(img_in_pic)
+                try_add_image(src, caption=cap)
 
         # 2) 일반 <img> 태그 수집 + 캡션 추출
         for img in container.find_all("img"):
-            parent_classes = " ".join(
-                " ".join(p.get("class", [])) + " " + (p.get("id") or "")
-                for p in img.parents if getattr(p, "get", None)
-            ).lower()
-            if any(bad in parent_classes for bad in ("reporter", "journalist", "profile", "author", "related", "recommend", "banner", "brand", "tag", "byline")):
+            if len(images) >= max_images:
+                return
+            if is_blocked_img_tag(img):
                 continue
-
-            w = img.get("width")
-            h = img.get("height")
-            if w and w.isdigit() and int(w) < 300:
-                continue
-            if h and h.isdigit() and int(h) < 180:
-                continue
-
-            src = (
-                img.get("data-src")
-                or img.get("data-lazy-src")
-                or img.get("data-original")
-                or img.get("data-img-url")
-                or extract_best_from_srcset(img.get("data-srcset") or img.get("srcset"))
-                or img.get("src")
-            )
+            src = extract_src_from_img(img)
             cap = extract_caption_from_tag(img)
             try_add_image(src, caption=cap)
-            if len(images) >= 5:
-                return
+
+        # 3) 지연 로딩 <noscript> 내부 <img> 보강 스캔
+        if len(images) < 3:
+            for ns in container.find_all("noscript"):
+                if len(images) >= max_images:
+                    return
+                ns_soup = BeautifulSoup(ns.decode_contents(), "html.parser")
+                for img in ns_soup.find_all("img"):
+                    src = extract_src_from_img(img)
+                    cap = extract_caption_from_tag(img)
+                    try_add_image(src, caption=cap)
+                    if len(images) >= max_images:
+                        return
 
     try:
         raw_bytes = fetch_url_bytes(url, timeout=15, max_retries=2)
@@ -329,13 +409,22 @@ def extract_article_details(url, feed_img="", feed_desc=""):
 
         # 2. 순수 기사 본문 영역 스캔 (동일한 1번 이미지의 본문 캡션도 여기서 자동 매칭됨)
         article_elem = (
-            soup.find("div", id=re.compile(r"article-view-content-div|articleBody|news_body_area", re.I))
-            or soup.find("div", class_=re.compile(r"article-body|entry-content|post-content|view-content|content-body", re.I))
+            soup.find("div", id=re.compile(r"article-view-content-div|articleBody|news_body_area|postBody", re.I))
+            or soup.find("div", class_=re.compile(r"article-body|article-content|article__body|m1-article-body|entry-content|post-content|view-content|content-body|story-body", re.I))
             or soup.find("article")
+            or soup.find("main")
         )
 
         if article_elem:
             scan_container_images(article_elem)
+
+            # 본문 내 이미지가 3장 미만이면 기사 내 갤러리/슬라이더 컨테이너 추가 탐색
+            if len(images) < 3:
+                scope = soup.find("article") or soup.find("main") or soup
+                for gal in scope.find_all(["div", "section", "figure"], class_=re.compile(r"gallery|photo-list|slider|swiper|carousel|media", re.I)):
+                    scan_container_images(gal)
+                    if len(images) >= max_images:
+                        break
 
             paragraphs = [
                 p.get_text().strip()
