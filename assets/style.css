@@ -2193,7 +2193,7 @@ img {
 }
 
 /* =========================================================
-   13. AUTOMOTIVE MAGAZINE TRANSLUCENT UNDERLINE HIGHLIGHTER
+   13. NEON YELLOW (#ffef34) MULTI-LINE SENTENCE HIGHLIGHTER
    ========================================================= */
 .article-body mark,
 .post-content mark,
@@ -2203,13 +2203,14 @@ article p strong,
 .highlight,
 .comic-highlight {
     background-color: transparent;
-    background-image: linear-gradient(transparent 55%, rgba(230, 57, 70, 0.28) 55%);
+    background-image: linear-gradient(transparent 45%, #ffef34 45%);
     background-repeat: no-repeat;
     background-size: 0% 100%;
     background-position: 0 0;
     color: #111111;
-    font-weight: 800;
-    padding: 0 2px;
+    font-weight: 600;
+    padding: 1px 4px;
+    border-radius: 2px;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     transition: background-size 0.55s cubic-bezier(0.22, 1, 0.36, 1);
