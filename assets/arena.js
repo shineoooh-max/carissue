@@ -311,8 +311,8 @@
             render();
         });
 
-        // Solid Comics Yellow Highlighter Scroll Trigger (30% from bottom)
-        const targets = document.querySelectorAll(".post-content strong, .post-content mark, .comic-highlight");
+        // Automotive Magazine Highlighter Scroll Trigger (30% from bottom)
+        const targets = document.querySelectorAll(".article-body mark, .post-content mark, article p mark, .post-content strong, article p strong, .highlight, .comic-highlight");
         if (targets.length) {
             if (!("IntersectionObserver" in window)) {
                 targets.forEach(function (el) { el.classList.add("is-highlighted"); });

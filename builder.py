@@ -303,6 +303,47 @@ def build_google_preferred_banner():
     </div>
     """
 
+AUTO_HIGHLIGHT_PATTERNS = [
+    # 가격 (예: 6,880만 원, 3천만 원대, 4만 5,000달러, $45,000)
+    re.compile(r"(?:\d[\d,\.]*\s*(?:억|천만|백만|만)?\s*원대?|\$[\d,\.]+(?:\s*달러)?|\d[\d,\.]*\s*달러)"),
+    # 핵심 제원 수치 (마력, 토크, 제로백, 연비, 주행거리, 배터리, 전압, 휠베이스 등)
+    re.compile(r"(?:\d[\d,\.]*\s*(?:마력|PS|hp|kW|kWh|kg·m|Nm|km/L|km|초|V|인치|mm|cc))"),
+    # 연식 / 출시 시기
+    re.compile(r"(?:20\d{2}년(?:형|\s*(?:상반기|하반기|초|말|\d{1,2}월))?)"),
+    # 작은따옴표로 강조된 핵심 키워드/모델명 어구 (4~24자)
+    re.compile(r"'([^'\n]{4,24})'"),
+]
+
+
+def auto_highlight_paragraph(p_html, max_marks=2):
+    """문단 내 핵심 수치/가격/어구 1~2곳에 <mark> 자동 적용 (이미 <mark>가 있으면 유지)"""
+    if not p_html:
+        return p_html
+    p_html = re.sub(r"==([^=\n]{2,40})==", r"<mark>\1</mark>", p_html)
+    if "<mark>" in p_html or "<a " in p_html:
+        return p_html
+
+    marked = 0
+    result = p_html
+    for pat in AUTO_HIGHLIGHT_PATTERNS:
+        if marked >= max_marks:
+            break
+        m = pat.search(result)
+        if not m:
+            continue
+        start, end = m.span()
+        # HTML 태그 내부 치환 방지
+        if "<" in result[start:end] or ">" in result[start:end]:
+            continue
+        before = result[:start]
+        if before.count("<") > before.count(">"):
+            continue
+        matched_str = result[start:end]
+        result = result[:start] + f"<mark>{matched_str}</mark>" + result[end:]
+        marked += 1
+    return result
+
+
 def parse_markdown_to_html(generated_md, fallback_title, images, source="CARISSUE"):
     # Gemini가 생성한 한국어 이미지 캡션 블록 분리 및 반영
     cap_match = re.search(r"\[IMG_CAPTIONS\](.*?)\[/IMG_CAPTIONS\]", generated_md, flags=re.DOTALL)
@@ -420,7 +461,8 @@ def parse_markdown_to_html(generated_md, fallback_title, images, source="CARISSU
             content_html_parts.append(f"<h3>{b_text}</h3>")
             continue
 
-        clean_p = re.sub(r"\*\*(.*?)\*\*", r"<strong>\1</strong>", b_text)
+        clean_p = re.sub(r"\*\*(.*?)\*\*", r"<mark>\1</mark>", b_text)
+        clean_p = auto_highlight_paragraph(clean_p, max_marks=2)
         content_html_parts.append(f"<p>{clean_p}</p>")
         p_counter += 1
 
@@ -878,6 +920,7 @@ def scan_existing_posts(exclude_ids):
                         elif tag_name == "p":
                             t_html = child.decode_contents().strip()
                             if t_html:
+                                t_html = auto_highlight_paragraph(t_html, max_marks=2)
                                 cleaned_body_parts.append(f"<p>{t_html}</p>")
                         elif tag_name in ["div", "figure"] and "content-img" in child.get("class", []):
                             cleaned_body_parts.append(str(child))
