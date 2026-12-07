@@ -61,7 +61,7 @@
     "car_b_en": "2024 Mercedes-Benz GLC X254 SUV",
     "init_a": 52,
     "init_b": 48,
-    "review_url": "/review.html"
+    "review_url": "/review/gv70-vs-glc-x254.html"
   },
   {
     "id": "ioniq5-vs-modely",
@@ -77,6 +77,6 @@
     "car_b_en": "2024 Tesla Model Y electric SUV",
     "init_a": 45,
     "init_b": 55,
-    "review_url": "/review.html"
+    "review_url": "/review/ioniq5-vs-modely.html"
   }
 ]

@@ -199,7 +199,7 @@ def build_inline_rival_widget(title, body_text):
             "name_b": "모델Y",
             "init_a": 45,
             "init_b": 55,
-            "url": "/rivals.html",
+            "url": "/review/ioniq5-vs-modely.html",
         }
     elif any(k in text for k in ("제네시스", "gv70", "glc")):
         match = {
@@ -211,7 +211,7 @@ def build_inline_rival_widget(title, body_text):
             "name_b": "GLC",
             "init_a": 52,
             "init_b": 48,
-            "url": "/rivals.html",
+            "url": "/review/gv70-vs-glc-x254.html",
         }
     elif any(k in text for k in ("그랜저", "k8", "준대형")):
         match = {
@@ -764,6 +764,8 @@ def build_review_pages(all_posts):
         ("review_bmw_vs_benz.html", "bmw-g60-vs-benz-w214.html"),
         ("review_sorento_vs_santafe.html", "sorento-mq4-vs-santafe-mx5.html"),
         ("review_grandeur_vs_k8.html", "grandeur-gn7-vs-k8-gl3.html"),
+        ("review_gv70_vs_glc.html", "gv70-vs-glc-x254.html"),
+        ("review_ioniq5_vs_modely.html", "ioniq5-vs-modely.html"),
     ]
     os.makedirs("review", exist_ok=True)
     related_html = ""
@@ -808,6 +810,8 @@ def update_sitemap(posts):
         ("review/bmw-g60-vs-benz-w214.html", "0.9"),
         ("review/sorento-mq4-vs-santafe-mx5.html", "0.9"),
         ("review/grandeur-gn7-vs-k8-gl3.html", "0.9"),
+        ("review/gv70-vs-glc-x254.html", "0.9"),
+        ("review/ioniq5-vs-modely.html", "0.9"),
         ("about.html", "0.7"),
         ("privacy.html", "0.5"),
         ("terms.html", "0.5"),

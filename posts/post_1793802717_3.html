@@ -18,8 +18,8 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-    <link rel="stylesheet" href="/assets/style.css?v=18">
-    <script src="/assets/arena.js?v=5" defer></script>
+    <link rel="stylesheet" href="/assets/style.css?v=19">
+    <script src="/assets/arena.js?v=6" defer></script>
     <script type="application/ld+json">
     {
   "@context": "https://schema.org",
@@ -149,7 +149,7 @@ TX1의 베이스 모델은 토요타의 미드사이즈 픽업트럭 '타코마'
                     <div class="vs-gauge-fill-a" data-role="bar-a"></div>
                     <div class="vs-gauge-fill-b" data-role="bar-b"></div>
                 </div>
-                <a href="/rivals.html" class="inline-rival-link">[전체 라이벌전 · 상세 비교 보기 &rarr;]</a>
+                <a href="/review/ioniq5-vs-modely.html" class="inline-rival-link">[전체 라이벌전 · 상세 비교 보기 &rarr;]</a>
             </div>
         </div>
     </div>
@@ -306,17 +306,17 @@ TX1의 베이스 모델은 토요타의 미드사이즈 픽업트럭 '타코마'
             </div>
         </div>
         
-        <div class="mini-rival-item" data-match-id="rival_gv70_vs_glc" data-init-a="52" data-init-b="48">
+        <div class="mini-rival-item" data-match-id="rival_grandeur_vs_k8" data-init-a="57" data-init-b="43">
             <div class="mini-rival-photo">
-                <img class="vs-comic-poster" src="/assets/vs/gv70-vs-glc-x254.jpg?v=2" alt="제네시스 GV70 vs 벤츠 GLC" loading="lazy">
+                <img class="vs-comic-poster" src="/assets/vs/grandeur-gn7-vs-k8-gl3.jpg?v=2" alt="그랜저(GN7) vs 기아 K8(GL3)" loading="lazy">
                 <div class="vs-zone-left" data-choice="a" role="button" tabindex="0"></div>
                 <div class="vs-zone-right" data-choice="b" role="button" tabindex="0"></div>
                 <span class="comic-action-badge comic-vs-burst" style="font-size:13px; padding:2px 7px;">VS!</span>
             </div>
-            <div class="mini-rival-name">제네시스 GV70 vs 벤츠 GLC</div>
+            <div class="mini-rival-name">그랜저(GN7) vs 기아 K8(GL3)</div>
             <div class="mini-rival-btns">
-                <button type="button" class="mini-vote-btn" data-choice="a">제네시스 GV70</button>
-                <button type="button" class="mini-vote-btn" data-choice="b">벤츠 GLC</button>
+                <button type="button" class="mini-vote-btn" data-choice="a">현대 그랜저</button>
+                <button type="button" class="mini-vote-btn" data-choice="b">기아 K8</button>
             </div>
             <div class="vs-gauge-track" style="height:9px;">
                 <div class="vs-gauge-fill-a" data-role="bar-a"></div>
@@ -362,7 +362,11 @@ TX1의 베이스 모델은 토요타의 미드사이즈 픽업트럭 '타코마'
 
     <footer class="site-footer">
     <div class="footer-inner">
-        <div class="footer-brand">CAR<span>ISSUE</span></div>
+        <div class="footer-brand">
+            <a href="/" class="footer-logo-link" aria-label="CARISSUE 홈">
+                <img src="/assets/logo.png?v=4" alt="CARISSUE VS ARENA" class="footer-logo-img">
+            </a>
+        </div>
         <div class="footer-links">
             <a href="/about.html">About Us</a> &bull;
             <a href="/privacy.html">개인정보처리방침</a> &bull;
@@ -463,43 +467,7 @@ TX1의 베이스 모델은 토요타의 미드사이즈 픽업트럭 '타코마'
 
                 renderPoll();
             }
-
-            // 사이드바 역대급 라이벌전 투표 위젯 (localStorage)
-            var matchContainers = document.querySelectorAll('[data-match-id]');
-            matchContainers.forEach(function(container) {
-                var matchId = container.getAttribute('data-match-id');
-                var initA = parseInt(container.getAttribute('data-init-a') || '50', 10);
-                var initB = parseInt(container.getAttribute('data-init-b') || '50', 10);
-                var storageKey = 'carissue_arena_' + matchId;
-                var state = { a: initA, b: initB, voted: null };
-                try {
-                    var saved = JSON.parse(localStorage.getItem(storageKey));
-                    if (saved && typeof saved.a === 'number' && typeof saved.b === 'number') state = saved;
-                } catch (e) {}
-                var btns = container.querySelectorAll('[data-choice]');
-                var barA = container.querySelector('[data-role="bar-a"]');
-                var barB = container.querySelector('[data-role="bar-b"]');
-                function render() {
-                    var total = state.a + state.b;
-                    var pctA = total > 0 ? Math.round((state.a / total) * 100) : 50;
-                    if (barA) barA.style.width = pctA + '%';
-                    if (barB) barB.style.width = (100 - pctA) + '%';
-                    btns.forEach(function(b) {
-                        b.classList.toggle('voted', b.getAttribute('data-choice') === state.voted);
-                    });
-                }
-                btns.forEach(function(btn) {
-                    btn.addEventListener('click', function() {
-                        var choice = btn.getAttribute('data-choice');
-                        if (state.voted === choice) return;
-                        if (state.voted === 'a' && state.a > 0) state.a -= 1;
-                        if (state.voted === 'b' && state.b > 0) state.b -= 1;
-                        state[choice] = (state[choice] || 0) + 1;
-                        state.voted = choice;
-                        try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (e) {}
-                        render();
-                    });
-                });
+        });
                 render();
             });
         });
