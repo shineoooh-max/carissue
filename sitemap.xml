@@ -2,48 +2,63 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://carissue.koo1000.com/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://carissue.koo1000.com/rivals.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://carissue.koo1000.com/review.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://carissue.koo1000.com/review/bmw-g60-vs-benz-w214.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://carissue.koo1000.com/review/sorento-mq4-vs-santafe-mx5.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://carissue.koo1000.com/review/grandeur-gn7-vs-k8-gl3.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://carissue.koo1000.com/about.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://carissue.koo1000.com/privacy.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://carissue.koo1000.com/terms.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://carissue.koo1000.com/posts/post_1796615657_2.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://carissue.koo1000.com/posts/post_1796615636_1.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://carissue.koo1000.com/posts/post_1796615621_0.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://carissue.koo1000.com/posts/post_1796578548_2.html</loc>
