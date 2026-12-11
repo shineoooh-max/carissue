@@ -1839,7 +1839,7 @@ img {
     color: var(--marvel-red);
 }
 
-/* 내 선택 인증 & 공유하기 마블 코믹스 모달 (1080x1080 Canvas 카드 + 보너스 투표권) */
+/* 내 선택 인증 & 공유하기 마블 코믹스 모달 (심플 2버튼 + 보너스 투표권) */
 .arena-share-modal {
     display: none;
     position: fixed;
@@ -1854,13 +1854,13 @@ img {
 
 .arena-share-dialog {
     width: 100%;
-    max-width: 440px;
+    max-width: 390px;
     max-height: 92vh;
     overflow-y: auto;
     background: var(--bg-paper);
     border: 3px solid var(--ink-black);
     box-shadow: 7px 7px 0 var(--ink-black);
-    padding: 18px;
+    padding: 16px;
     text-align: center;
 }
 
@@ -1868,7 +1868,7 @@ img {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .arena-share-x {
@@ -1885,7 +1885,7 @@ img {
 
 .arena-canvas-wrap {
     width: 100%;
-    max-width: 336px;
+    max-width: 320px;
     margin: 0 auto 12px;
     border: 3px solid var(--ink-black);
     box-shadow: 4px 4px 0 var(--ink-black);
@@ -1900,32 +1900,92 @@ img {
     display: block;
 }
 
-.arena-bonus-box {
-    background: #FFFDF0;
+/* 핵심 2버튼 체제: 모바일·PC 모두 1행 2열(가로 2분할) 유지 */
+.arena-primary-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.arena-share-primary-btn {
+    width: 100%;
+    padding: 12px 10px;
+    background: var(--comic-yellow);
+    color: var(--ink-black);
+    font-size: 14px;
+    font-weight: 900;
+    border: 2.5px solid var(--ink-black);
+    box-shadow: 3px 3px 0 var(--marvel-red);
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.arena-share-primary-btn:hover {
+    background: var(--marvel-red);
+    color: #FFFFFF;
+    box-shadow: 3px 3px 0 var(--ink-black);
+    transform: translate(-1px, -1px);
+}
+
+.arena-copy-btn {
+    width: 100%;
+    padding: 12px 10px;
+    background: #FFFFFF;
+    color: var(--ink-black);
+    font-size: 14px;
+    font-weight: 900;
     border: 2.5px solid var(--ink-black);
     box-shadow: 3px 3px 0 var(--ink-black);
-    padding: 10px 12px;
-    margin-bottom: 12px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.arena-copy-btn:hover {
+    background: var(--ink-black);
+    color: #FFFFFF;
+    transform: translate(-1px, -1px);
+}
+
+.arena-bonus-box {
+    margin-bottom: 10px;
     text-align: center;
+}
+
+.arena-bonus-box.is-hint {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 2px 4px;
+}
+
+.arena-bonus-box.is-hint .arena-bonus-msg {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-muted);
 }
 
 .arena-bonus-box.is-granted {
     background: #FEF08A;
-    border-color: var(--marvel-red);
+    border: 2.5px solid var(--marvel-red);
     box-shadow: 3px 3px 0 var(--marvel-red);
+    padding: 10px 10px;
     animation: comicSlideDown 0.25s ease-out;
 }
 
 .arena-bonus-box.is-used {
     background: #ECFDF5;
-    border-color: var(--ink-black);
+    border: 2px solid var(--ink-black);
+    padding: 7px 10px;
 }
 
 .arena-bonus-msg {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 900;
     color: var(--ink-black);
-    line-height: 1.45;
+    line-height: 1.4;
     word-break: keep-all;
 }
 
@@ -1933,11 +1993,11 @@ img {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    margin-top: 9px;
+    margin-top: 8px;
 }
 
 .arena-bonus-vote-btn {
-    padding: 9px 8px;
+    padding: 9px 6px;
     background: var(--marvel-red);
     color: #FFFFFF;
     border: 2.5px solid var(--ink-black);
@@ -1956,115 +2016,25 @@ img {
     transform: translate(-1px, -1px);
 }
 
-.arena-primary-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-
-@media (max-width: 420px) {
-    .arena-primary-actions {
-        grid-template-columns: 1fr;
-    }
-}
-
-.arena-download-btn {
-    width: 100%;
-    padding: 11px 10px;
-    background: var(--ink-black);
-    color: var(--comic-yellow);
-    font-size: 13px;
-    font-weight: 900;
-    border: 2.5px solid var(--ink-black);
-    box-shadow: 3px 3px 0 var(--marvel-red);
-    cursor: pointer;
-    font-family: var(--font-sans);
-    transition: transform 0.12s ease, background 0.12s ease;
-}
-
-.arena-download-btn:hover {
-    background: var(--marvel-red);
-    color: #FFFFFF;
-    transform: translate(-1px, -1px);
-}
-
-.arena-copy-btn {
-    width: 100%;
-    padding: 11px 10px;
-    background: var(--comic-yellow);
-    color: var(--ink-black);
-    font-size: 13px;
-    font-weight: 900;
-    border: 2.5px solid var(--ink-black);
-    box-shadow: 3px 3px 0 var(--ink-black);
-    cursor: pointer;
-    font-family: var(--font-sans);
-    transition: transform 0.12s ease, background 0.12s ease;
-}
-
-.arena-copy-btn:hover {
-    background: var(--ink-black);
-    color: var(--comic-yellow);
-    transform: translate(-1px, -1px);
-}
-
-.arena-social-label {
-    font-size: 11.5px;
-    font-weight: 800;
-    color: var(--ink-muted);
-    margin-bottom: 8px;
-}
-
-.arena-social-row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-    margin-bottom: 12px;
-}
-
-.arena-social-btn {
-    height: 42px;
-    padding: 0 6px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    background: var(--bg-card);
-    color: var(--ink-black);
-    border: 2.5px solid var(--ink-black);
-    box-shadow: 3px 3px 0 var(--ink-black);
-    cursor: pointer;
-    font-size: 11.5px;
-    font-weight: 900;
-    font-family: var(--font-sans);
-    transition: transform 0.12s ease, background 0.12s ease;
-}
-
-.arena-social-btn:hover {
-    background: var(--marvel-red);
-    color: #FFFFFF;
-    transform: translate(-1px, -1px);
-}
-
 .arena-compare-cta {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    padding: 10px 12px;
-    background: var(--bg-card);
-    color: var(--marvel-red);
-    font-size: 13px;
+    padding: 11px 12px;
+    background: var(--ink-black);
+    color: #FFFFFF;
+    font-size: 13.5px;
     font-weight: 900;
     border: 2.5px solid var(--ink-black);
-    box-shadow: 3px 3px 0 var(--ink-black);
+    box-shadow: 3px 3px 0 var(--marvel-red);
     transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
 }
 
 .arena-compare-cta:hover {
     background: var(--marvel-red);
     color: #FFFFFF;
+    box-shadow: 3px 3px 0 var(--ink-black);
     transform: translate(-1px, -1px);
 }
 
