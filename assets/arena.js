@@ -781,6 +781,12 @@
                 if (totalEl) totalEl.textContent = "총 " + p.total.toLocaleString() + "명 참여";
 
                 const activeChoice = state.lastChoice || state.voted;
+                const hasVoted = Boolean(state.voted);
+                container.classList.toggle("is-voted", hasVoted);
+                const reviewCta = container.querySelector(".vs-review-cta");
+                if (reviewCta && isMainCard) {
+                    reviewCta.style.display = hasVoted ? "none" : "";
+                }
                 btns.forEach(function (btn) {
                     btn.classList.toggle("voted", btn.getAttribute("data-choice") === activeChoice);
                 });
