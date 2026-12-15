@@ -6,6 +6,7 @@ import json
 from html import escape
 from urllib.parse import urlparse
 from datetime import datetime, timezone, timedelta
+from email.utils import format_datetime
 from bs4 import BeautifulSoup
 import config
 import parser
@@ -487,6 +488,31 @@ def parse_markdown_to_html(generated_md, fallback_title, images, source="CARISSU
     return post_title, subtitle, summary_box_html, "\n".join(content_html_parts)
 
 
+def format_iso_kst(date_str, fallback_iso=None):
+    """'YYYY-MM-DD HH:MM' 또는 ISO 문자열을 타임존 포함 ISO-8601(+09:00)로 정규화"""
+    if fallback_iso and "T" in str(fallback_iso):
+        return str(fallback_iso)
+    s = (date_str or "").strip()
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::(\d{2}))?", s)
+    if m:
+        sec = m.group(3) or "00"
+        return f"{m.group(1)}T{m.group(2)}:{sec}+09:00"
+    m_date = re.match(r"^(\d{4}-\d{2}-\d{2})$", s)
+    if m_date:
+        return f"{m_date.group(1)}T09:00:00+09:00"
+    return get_now_kst_dt().isoformat(timespec="seconds")
+
+
+def format_rfc822_kst(iso_str):
+    try:
+        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=KST)
+        return format_datetime(dt)
+    except Exception:
+        return format_datetime(get_now_kst_dt())
+
+
 def build_article_page(item_data, all_posts, article_tpl):
     post_id = item_data["id"]
     title = item_data["title"]
@@ -501,17 +527,25 @@ def build_article_page(item_data, all_posts, article_tpl):
     featured_img, featured_caption = normalized_imgs[0] if normalized_imgs else ("", "")
 
     date_str = item_data.get("date", get_now_kst())
+    iso_published = format_iso_kst(date_str, item_data.get("iso_date"))
     category = item_data.get("category", "국내 이슈")
     source = item_data.get("source", config.SITE_NAME)
     summary_box_html = item_data.get("summary_box_html", "")
+    article_url = f"{config.SITE_URL}/posts/{post_id}.html"
 
     schema_ld = {
         "@context": "https://schema.org",
         "@type": "NewsArticle",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": article_url
+        },
         "headline": title,
         "description": subtitle or title,
         "image": valid_img_urls if valid_img_urls else [f"{config.SITE_URL}/assets/logo.png"],
-        "datePublished": item_data.get("iso_date", datetime.now(timezone.utc).isoformat()),
+        "datePublished": iso_published,
+        "dateModified": iso_published,
+        "inLanguage": "ko-KR",
         "author": [{"@type": "Organization", "name": config.SITE_NAME, "url": config.SITE_URL}],
         "publisher": {
             "@type": "Organization",
@@ -584,7 +618,9 @@ def build_article_page(item_data, all_posts, article_tpl):
         "{{AD_SLOT_SIDEBAR}}": config.AD_SLOTS["sidebar"],
         "{{POST_ID}}": post_id,
         "{{POST_TITLE}}": title,
+        "{{POST_TITLE_ATTR}}": escape(title, quote=True),
         "{{POST_SUBTITLE}}": subtitle or title,
+        "{{POST_SUBTITLE_ATTR}}": escape(subtitle or title, quote=True),
         "{{POST_SUBTITLE_HTML}}": subtitle_html,
         "{{POST_CATEGORY}}": category,
         "{{POST_DATE}}": date_str,
@@ -843,6 +879,40 @@ def update_sitemap(posts):
         f.write(sitemap_content)
 
 
+def update_rss(posts):
+    now_rfc = format_datetime(get_now_kst_dt())
+    items_xml = ""
+    for p in posts[:50]:
+        p_url = f"{config.SITE_URL}/posts/{p['id']}.html"
+        p_title = (p.get("title") or p["id"]).replace("]]>", "]]&gt;")
+        p_desc = (p.get("subtitle") or p_title).replace("]]>", "]]&gt;")
+        p_iso = format_iso_kst(p.get("date", ""), p.get("iso_date"))
+        p_pub = format_rfc822_kst(p_iso)
+        items_xml += f"""  <item>
+    <title><![CDATA[{p_title}]]></title>
+    <link>{p_url}</link>
+    <description><![CDATA[{p_desc}]]></description>
+    <pubDate>{p_pub}</pubDate>
+    <guid isPermaLink="true">{p_url}</guid>
+  </item>
+"""
+    rss_content = f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>CARISSUE</title>
+  <link>{config.SITE_URL}/</link>
+  <description>글로벌 및 국내 자동차 전문 매거진 카이슈(CARISSUE)</description>
+  <language>ko</language>
+  <pubDate>{now_rfc}</pubDate>
+  <lastBuildDate>{now_rfc}</lastBuildDate>
+  <atom:link href="{config.SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
+{items_xml}</channel>
+</rss>
+"""
+    with open("rss.xml", "w", encoding="utf-8") as f:
+        f.write(rss_content)
+
+
 def scan_existing_posts(exclude_ids):
     existing_posts = []
     if not os.path.exists(config.POSTS_DIR):
@@ -959,7 +1029,7 @@ def scan_existing_posts(exclude_ids):
                     "source": rec_source,
                     "author": rec_author,
                     "date": rec_date,
-                    "iso_date": rec_date[:10],
+                    "iso_date": format_iso_kst(rec_date),
                     "images": rec_images,
                     "summary_box_html": "",
                     "content_html": "\n".join(cleaned_body_parts)
@@ -1055,7 +1125,8 @@ def main():
     build_rivals_page()
     build_review_pages(all_posts)
     update_sitemap(all_posts)
-    print(">>> [완료] 새 템플릿 기반 전체 페이지 및 sitemap.xml 빌드가 완료되었습니다.")
+    update_rss(all_posts)
+    print(">>> [완료] 새 템플릿 기반 전체 페이지, sitemap.xml 및 rss.xml 빌드가 완료되었습니다.")
 
 
 if __name__ == "__main__":

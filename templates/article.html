@@ -4,15 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{POST_TITLE}} - CARISSUE</title>
-    <meta name="description" content="{{POST_SUBTITLE}}">
+    <meta name="description" content="{{POST_SUBTITLE_ATTR}}">
     <link rel="icon" type="image/png" href="/assets/favicon.png">
     <link rel="shortcut icon" href="/favicon.ico">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <link rel="canonical" href="{{SITE_URL}}/posts/{{POST_ID}}.html">
+    <link rel="alternate" type="application/rss+xml" title="CARISSUE RSS Feed" href="{{SITE_URL}}/rss.xml">
     <meta property="og:type" content="article">
+    <meta property="og:locale" content="ko_KR">
     <meta property="og:site_name" content="CARISSUE">
-    <meta property="og:title" content="{{POST_TITLE}}">
-    <meta property="og:description" content="{{POST_SUBTITLE}}">
+    <meta property="og:title" content="{{POST_TITLE_ATTR}}">
+    <meta property="og:description" content="{{POST_SUBTITLE_ATTR}}">
     <meta property="og:url" content="{{SITE_URL}}/posts/{{POST_ID}}.html">
     <meta property="og:image" content="{{FEATURED_IMG}}">
     <meta name="twitter:card" content="summary_large_image">
@@ -42,7 +44,7 @@
             </div>
 
             <div class="featured-img-wrap">
-                <img src="{{FEATURED_IMG}}" alt="{{POST_TITLE}}">
+                <img src="{{FEATURED_IMG}}" alt="{{POST_TITLE_ATTR}}">
             </div>
 
             <article class="post-content">
