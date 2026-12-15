@@ -380,13 +380,82 @@
             const modal = document.getElementById('shareModal');
             const openBtn = document.getElementById('openShareModalBtn');
             const closeBtn = document.getElementById('closeShareModalBtn');
-            const pageUrl = window.location.href;
-            const pageTitle = document.title;
+            const canonicalEl = document.querySelector('link[rel="canonical"]');
+            const shareUrl = (canonicalEl && canonicalEl.href) ? canonicalEl.href : window.location.href;
+            const h1El = document.querySelector('h1.post-title') || document.querySelector('h1');
+            const articleTitle = (h1El && h1El.textContent.trim()) ? h1El.textContent.trim() : document.title;
+            const shareText = '[CARISSUE] ' + articleTitle;
 
-            if (openBtn && modal) {
+            function showShareToast(msg) {
+                let toast = document.getElementById('arenaToast');
+                if (!toast) {
+                    toast = document.createElement('div');
+                    toast.id = 'arenaToast';
+                    toast.className = 'arena-toast';
+                    document.body.appendChild(toast);
+                }
+                toast.textContent = msg;
+                toast.classList.add('show');
+                clearTimeout(toast._timer);
+                toast._timer = setTimeout(function() {
+                    toast.classList.remove('show');
+                }, 2600);
+            }
+
+            function copyArticleLinkFallback() {
+                function onCopied() {
+                    showShareToast('기사 링크가 복사되었습니다!');
+                }
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(shareUrl).then(onCopied).catch(function() {
+                        try {
+                            const ta = document.createElement('textarea');
+                            ta.value = shareUrl;
+                            ta.setAttribute('readonly', '');
+                            ta.style.position = 'fixed';
+                            ta.style.opacity = '0';
+                            document.body.appendChild(ta);
+                            ta.select();
+                            document.execCommand('copy');
+                            document.body.removeChild(ta);
+                            onCopied();
+                        } catch (e) {
+                            if (modal) modal.style.display = 'flex';
+                        }
+                    });
+                } else {
+                    try {
+                        const ta = document.createElement('textarea');
+                        ta.value = shareUrl;
+                        ta.setAttribute('readonly', '');
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(ta);
+                        onCopied();
+                    } catch (e) {
+                        if (modal) modal.style.display = 'flex';
+                    }
+                }
+            }
+
+            if (openBtn) {
                 openBtn.addEventListener('click', function(e) {
                     e.preventDefault();
-                    modal.style.display = 'flex';
+                    if (typeof navigator.share === 'function') {
+                        navigator.share({
+                            title: articleTitle,
+                            text: shareText,
+                            url: shareUrl
+                        }).catch(function(err) {
+                            if (err && err.name === 'AbortError') return;
+                            copyArticleLinkFallback();
+                        });
+                    } else {
+                        copyArticleLinkFallback();
+                    }
                 });
             }
             if (closeBtn && modal) {
@@ -398,20 +467,25 @@
                 if (e.target === modal) modal.style.display = 'none';
             });
 
-            document.getElementById('shareX').addEventListener('click', function() {
-                window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(pageTitle) + '&url=' + encodeURIComponent(pageUrl), '_blank');
-            });
-            document.getElementById('shareFB').addEventListener('click', function() {
-                window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(pageUrl), '_blank');
-            });
-            document.getElementById('copyUrl').addEventListener('click', function() {
-                navigator.clipboard.writeText(pageUrl).then(function() {
-                    alert('기사 주소가 클립보드에 복사되었습니다.');
-                    modal.style.display = 'none';
-                }).catch(function() {
-                    prompt('아래 URL을 복사하세요:', pageUrl);
+            const shareXBtn = document.getElementById('shareX');
+            const shareFBBtn = document.getElementById('shareFB');
+            const copyUrlBtn = document.getElementById('copyUrl');
+            if (shareXBtn) {
+                shareXBtn.addEventListener('click', function() {
+                    window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText) + '&url=' + encodeURIComponent(shareUrl), '_blank');
                 });
-            });
+            }
+            if (shareFBBtn) {
+                shareFBBtn.addEventListener('click', function() {
+                    window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl), '_blank');
+                });
+            }
+            if (copyUrlBtn) {
+                copyUrlBtn.addEventListener('click', function() {
+                    copyArticleLinkFallback();
+                    if (modal) modal.style.display = 'none';
+                });
+            }
 
             // 마블 스탬프 독자 투표 위젯 (localStorage)
             const pollWidget = document.getElementById('readerPollWidget');
@@ -464,9 +538,6 @@
 
                 renderPoll();
             }
-        });
-                render();
-            });
         });
     </script>
 </body>
