@@ -163,12 +163,25 @@ def save_history(link):
 
 def get_current_feeds():
     now = get_now_kst_dt()
+    mode = (os.environ.get("FEED_MODE") or "auto").strip().lower()
+    backup_evening = getattr(config, "FEEDS_EVENING_BACKUPS", [])
+
+    if mode == "morning":
+        print(f">>> [FEED_MODE=morning] 국내 기사 수집 시작 (현재 KST: {now.strftime('%Y-%m-%d %H:%M')})")
+        return config.FEEDS_MORNING, [], "morning"
+    if mode == "evening":
+        print(f">>> [FEED_MODE=evening] 글로벌 기사 수집 시작 (현재 KST: {now.strftime('%Y-%m-%d %H:%M')})")
+        return config.FEEDS_EVENING, backup_evening, "evening"
+    if mode == "both":
+        print(f">>> [FEED_MODE=both] 국내+글로벌 통합 기사 수집 시작 (현재 KST: {now.strftime('%Y-%m-%d %H:%M')})")
+        return config.FEEDS_MORNING + config.FEEDS_EVENING, backup_evening, "both"
+
     if now.hour < 12:
-        print(f">>> [KST 오전] 국내 기사 수집 시작 (현재시각: {now.strftime('%H:%M')})")
-        return config.FEEDS_MORNING
+        print(f">>> [KST 오전 자동] 국내 기사 수집 시작 (현재 KST: {now.strftime('%Y-%m-%d %H:%M')})")
+        return config.FEEDS_MORNING, [], "morning"
     else:
-        print(f">>> [KST 오후] 글로벌 기사 수집 시작 (현재시각: {now.strftime('%H:%M')})")
-        return config.FEEDS_EVENING
+        print(f">>> [KST 오후 자동] 글로벌 기사 수집 시작 (현재 KST: {now.strftime('%Y-%m-%d %H:%M')})")
+        return config.FEEDS_EVENING, backup_evening, "evening"
 
 
 def normalize_img_item(img_item):
@@ -1040,72 +1053,176 @@ def scan_existing_posts(exclude_ids):
     return existing_posts
 
 
+def collect_and_publish_for_feed(f_conf, target_count, history_set, api_key, new_articles, dry_run=False):
+    """단일 피드에서 후보 수집·본문 크롤링·기사 생성을 수행하고 상세 통계를 반환"""
+    summary = {
+        "source": f_conf["name"],
+        "category": f_conf["category"],
+        "target": target_count,
+        "rss_raw": 0,
+        "rss_dup": 0,
+        "rss_nolink": 0,
+        "rss_new": 0,
+        "crawl_skipped_short": 0,
+        "crawl_errors": 0,
+        "candidates_ok": 0,
+        "selected": 0,
+        "generated": 0,
+        "notes": [],
+    }
+    if target_count <= 0:
+        summary["notes"].append("target_count=0 (비활성)")
+        return summary
+
+    candidate_conf = {**f_conf, "target_count": max(target_count * 4, 4)}
+    try:
+        items, rss_stats = parser.fetch_feed_items(candidate_conf, history_set, return_stats=True)
+        summary["rss_raw"] = rss_stats["raw_entries"]
+        summary["rss_dup"] = rss_stats["skipped_duplicate"]
+        summary["rss_nolink"] = rss_stats["skipped_no_link"]
+        summary["rss_new"] = rss_stats["collected"]
+        if rss_stats["errors"]:
+            summary["notes"].extend(rss_stats["errors"])
+    except Exception as e:
+        summary["notes"].append(f"RSS 예외: {e}")
+        print(f"[{f_conf['name']}] RSS 처리 중 예외 발생(다음 소스로 계속 진행): {e}")
+        return summary
+
+    candidates = []
+    for item in items:
+        try:
+            print(f"  [후보 크롤링] ({f_conf['name']}) {item['title']}")
+            raw_text, images = parser.extract_article_details(
+                item["link"], item["feed_img"], item.get("feed_desc", "")
+            )
+            if not raw_text or len(raw_text) < 80:
+                summary["crawl_skipped_short"] += 1
+                print(f"    -> [제외: 본문 부족 ({len(raw_text or '')}자 < 80자)] {item['link']}")
+                continue
+            candidates.append((item, raw_text, images))
+        except Exception as e:
+            summary["crawl_errors"] += 1
+            print(f"    -> [제외: 본문 크롤링 예외] {item['link']} -> {e}")
+
+    summary["candidates_ok"] = len(candidates)
+    candidates.sort(key=lambda x: len(x[2]), reverse=True)
+    selected_candidates = candidates[:target_count]
+    summary["selected"] = len(selected_candidates)
+
+    for item, raw_text, images in selected_candidates:
+        if dry_run:
+            print(
+                f"  [DRY-RUN 선정] ({item['source']}) {item['title']} "
+                f"(본문 {len(raw_text)}자, 이미지 {len(images)}장) -> {item['link']}"
+            )
+            summary["generated"] += 1
+            continue
+
+        try:
+            print(f"\n[기사 생성] 선정 기사 ({item['source']}, 이미지 {len(images)}장): {item['title']}")
+            generated_md = parser.generate_article_content(
+                api_key, item["source"], item["category"], item["title"], raw_text, images
+            )
+            if not generated_md:
+                summary["notes"].append(f"Gemini 생성 실패: {item['title'][:30]}")
+                continue
+
+            post_title, subtitle, summary_box_html, content_html = parse_markdown_to_html(
+                generated_md, item["title"], images, item["source"]
+            )
+
+            post_id = f"post_{int(time.time())}_{len(new_articles)}"
+            now_dt = get_now_kst_dt()
+
+            new_articles.append({
+                "id": post_id,
+                "title": post_title,
+                "subtitle": subtitle,
+                "category": item["category"],
+                "source": item["source"],
+                "date": now_dt.strftime("%Y-%m-%d %H:%M"),
+                "iso_date": now_dt.isoformat(timespec="seconds"),
+                "images": images,
+                "summary_box_html": summary_box_html,
+                "content_html": content_html
+            })
+            history_set.add(item["link"].strip())
+            save_history(item["link"])
+            summary["generated"] += 1
+            time.sleep(2)
+        except Exception as e:
+            summary["notes"].append(f"기사 생성 예외: {e}")
+            print(f"[{f_conf['name']}] 기사 생성 예외(다음 후보로 계속 진행): {e}")
+
+    return summary
+
+
 def main():
     design_only = os.environ.get("DESIGN_ONLY", "false").lower() == "true"
+    dry_run = os.environ.get("DRY_RUN", "false").lower() == "true"
 
     os.makedirs(config.POSTS_DIR, exist_ok=True)
-    generate_comic_vs.ensure_all_comic_vs_images()
+    if not dry_run:
+        generate_comic_vs.ensure_all_comic_vs_images()
     article_tpl = load_template("article.html")
     index_tpl = load_template("index.html")
     new_articles = []
+    source_summaries = []
 
     if not design_only:
         api_key = os.environ.get("GEMINI_API_KEY")
-        if not api_key:
+        if not api_key and not dry_run:
             raise ValueError("GEMINI_API_KEY environment variable is missing.")
 
         history_set = load_history()
-        feeds = get_current_feeds()
+        feeds, backup_feeds, resolved_mode = get_current_feeds()
+
+        global_target_total = sum(
+            f.get("target_count", 0) for f in feeds if f.get("category") == "글로벌 뉴스"
+        )
+        global_generated_total = 0
 
         for f_conf in feeds:
             target_count = f_conf.get("target_count", 0)
             if target_count <= 0:
                 continue
+            s = collect_and_publish_for_feed(
+                f_conf, target_count, history_set, api_key, new_articles, dry_run=dry_run
+            )
+            source_summaries.append(s)
+            if f_conf.get("category") == "글로벌 뉴스":
+                global_generated_total += s["generated"]
 
-            candidate_conf = {**f_conf, "target_count": target_count * 4}
-            items = parser.fetch_feed_items(candidate_conf, history_set)
-            candidates = []
-            for item in items:
-                print(f"\n[후보 크롤링] 원문 분석: {item['title']}")
-                raw_text, images = parser.extract_article_details(
-                    item["link"], item["feed_img"], item.get("feed_desc", "")
+        # 글로벌 1차 소스 중 실패/부족분이 생기면 백업 글로벌 RSS 풀에서 자동 보충
+        if backup_feeds and global_generated_total < global_target_total:
+            shortfall = global_target_total - global_generated_total
+            print(f"\n>>> [글로벌 백업 페일오버 발동] 부족분 {shortfall}건을 백업 글로벌 RSS 풀에서 보충합니다.")
+            for b_conf in backup_feeds:
+                if shortfall <= 0:
+                    break
+                take = min(shortfall, max(1, b_conf.get("target_count", 1)))
+                bs = collect_and_publish_for_feed(
+                    b_conf, take, history_set, api_key, new_articles, dry_run=dry_run
                 )
-                if not raw_text or len(raw_text) < 80:
-                    continue
-                candidates.append((item, raw_text, images))
+                source_summaries.append(bs)
+                global_generated_total += bs["generated"]
+                shortfall = global_target_total - global_generated_total
 
-            candidates.sort(key=lambda x: len(x[2]), reverse=True)
-            selected_candidates = candidates[:target_count]
+        print("\n========== [수집 파이프라인 디버그 요약] ==========")
+        print(f"실행 모드: {resolved_mode} | DRY_RUN={dry_run} | 최종 생성: {sum(s['generated'] for s in source_summaries)}건")
+        for s in source_summaries:
+            note_str = f" | 비고: {'; '.join(s['notes'][:2])}" if s["notes"] else ""
+            print(
+                f" - {s['source']} ({s['category']}): "
+                f"RSS 원본 {s['rss_raw']}건 / 중복제외 {s['rss_dup']}건 / 링크누락 {s['rss_nolink']}건 / "
+                f"본문부족·오류 {s['crawl_skipped_short'] + s['crawl_errors']}건 / "
+                f"유효후보 {s['candidates_ok']}건 -> 최종선정 {s['selected']}건 (생성 {s['generated']}/{s['target']}건){note_str}"
+            )
+        print("=================================================\n")
 
-            for item, raw_text, images in selected_candidates:
-                print(f"\n[기사 생성] 선정 기사 (이미지 {len(images)}장): {item['title']}")
-                generated_md = parser.generate_article_content(
-                    api_key, item["source"], item["category"], item["title"], raw_text, images
-                )
-                if not generated_md:
-                    continue
-
-                post_title, subtitle, summary_box_html, content_html = parse_markdown_to_html(
-                    generated_md, item["title"], images, item["source"]
-                )
-
-                post_id = f"post_{int(time.time())}_{len(new_articles)}"
-                now_dt = get_now_kst_dt()
-
-                new_articles.append({
-                    "id": post_id,
-                    "title": post_title,
-                    "subtitle": subtitle,
-                    "category": item["category"],
-                    "source": item["source"],
-                    "date": now_dt.strftime("%Y-%m-%d %H:%M"),
-                    "iso_date": now_dt.isoformat(),
-                    "images": images,
-                    "summary_box_html": summary_box_html,
-                    "content_html": content_html
-                })
-                save_history(item["link"])
-                time.sleep(2)
+        if dry_run:
+            print(">>> [DRY-RUN 완료] 파일 수정 및 HTML 빌드를 생략하고 종료합니다.")
+            return
     else:
         print(">>> [디자인 전용 모드] AI 기사 생성을 건너뛰고 기존 기사 전체에 새 디자인을 일괄 적용합니다. (토큰 소모 0원)")
 

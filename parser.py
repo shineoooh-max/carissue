@@ -1,6 +1,8 @@
 # parser.py - RSS 수집, 다중 고화질 이미지 + 캡션 추출, Gemini 기사 생성 전용 모듈
 import os
 import re
+import gzip
+import zlib
 import struct
 import time
 import urllib.request
@@ -10,7 +12,14 @@ from bs4 import BeautifulSoup
 from google import genai
 import config
 
-USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+DEFAULT_BROWSER_HEADERS = {
+    "User-Agent": USER_AGENT,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/rss+xml;q=0.8,*/*;q=0.7",
+    "Accept-Language": "en-US,en;q=0.9,ko;q=0.8",
+    "Cache-Control": "no-cache",
+    "Upgrade-Insecure-Requests": "1",
+}
 BLOCKED_IMG_KEYWORDS = [
     "logo", "icon", "banner", "btn", "favicon", "avatar", "ad_", "ads/",
     "advert", "adsense", "doubleclick", "googlesyndication", "sponsor", "promo",
@@ -121,10 +130,12 @@ def get_img_fingerprint(img_url):
 
 def is_valid_large_image(img_url, min_width=450, min_height=220):
     try:
-        req = urllib.request.Request(
-            img_url,
-            headers={"User-Agent": USER_AGENT, "Range": "bytes=0-32768"}
-        )
+        img_headers = {
+            **DEFAULT_BROWSER_HEADERS,
+            "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+            "Range": "bytes=0-32768",
+        }
+        req = urllib.request.Request(img_url, headers=img_headers)
         with urllib.request.urlopen(req, timeout=15) as resp:
             ctype = (resp.headers.get("Content-Type") or "").lower()
             if ctype and not ctype.startswith("image/") and "octet-stream" not in ctype:
@@ -190,13 +201,25 @@ def decode_html_bytes(raw_bytes):
 
 
 def fetch_url_bytes(url, headers=None, timeout=15, max_retries=2):
-    req_headers = headers or {"User-Agent": USER_AGENT}
+    req_headers = {**DEFAULT_BROWSER_HEADERS, **(headers or {})}
     last_err = None
     for attempt in range(max_retries + 1):
         try:
             req = urllib.request.Request(url, headers=req_headers)
             with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return resp.read()
+                raw = resp.read()
+                enc = (resp.headers.get("Content-Encoding") or "").lower()
+                if "gzip" in enc or raw[:2] == b"\x1f\x8b":
+                    try:
+                        return gzip.decompress(raw)
+                    except Exception:
+                        return raw
+                if "deflate" in enc:
+                    try:
+                        return zlib.decompress(raw)
+                    except Exception:
+                        return raw
+                return raw
         except Exception as e:
             last_err = e
             if attempt < max_retries:
@@ -206,58 +229,121 @@ def fetch_url_bytes(url, headers=None, timeout=15, max_retries=2):
     raise last_err
 
 
-def fetch_feed_items(feed_conf, history_set):
+def _extract_entry_link(entry):
+    # RSS 2.0 <link> / <guid> 및 Atom <link href="..."> 모두 지원
+    for child in entry:
+        tag = child.tag.split("}")[-1].lower()
+        if tag == "link":
+            href = (child.attrib.get("href") or "").strip()
+            txt = (child.text or "").strip()
+            if txt.startswith("http"):
+                return txt
+            if href.startswith("http"):
+                return href
+    for child in entry:
+        tag = child.tag.split("}")[-1].lower()
+        if tag == "guid" and child.text and child.text.strip().startswith("http"):
+            return child.text.strip()
+    return ""
+
+
+def _extract_entry_text(entry, names):
+    for child in entry:
+        tag = child.tag.split("}")[-1].lower()
+        if tag in names and child.text and child.text.strip():
+            return child.text.strip()
+    return ""
+
+
+def _extract_entry_image(entry, desc_html):
+    for child in entry:
+        tag = child.tag.split("}")[-1].lower()
+        if tag in ("enclosure", "content", "thumbnail"):
+            u = (child.attrib.get("url") or "").strip()
+            if u.startswith("http"):
+                return u
+    if desc_html:
+        d_soup = BeautifulSoup(desc_html, "html.parser")
+        img_tag = d_soup.find("img")
+        if img_tag and img_tag.get("src"):
+            return img_tag["src"].strip()
+    return ""
+
+
+def fetch_feed_items(feed_conf, history_set, return_stats=False):
     items = []
     target = feed_conf["target_count"]
-    print(f"\n[{feed_conf['name']}] RSS 수집 시작 ({feed_conf['category']} - 목표: {target}건)")
+    candidate_urls = [feed_conf["url"]] + list(feed_conf.get("backup_urls") or [])
+    stats = {
+        "source": feed_conf["name"],
+        "category": feed_conf["category"],
+        "used_url": "",
+        "raw_entries": 0,
+        "skipped_duplicate": 0,
+        "skipped_no_link": 0,
+        "collected": 0,
+        "errors": [],
+    }
+    print(f"\n[{feed_conf['name']}] RSS 수집 시작 ({feed_conf['category']} - 후보 목표: {target}건)")
 
-    try:
-        raw_data = fetch_url_bytes(feed_conf["url"], timeout=15, max_retries=2)
-        xml_text = decode_html_bytes(raw_data)
+    for url_idx, feed_url in enumerate(candidate_urls):
+        if url_idx > 0:
+            print(f"[{feed_conf['name']}] 백업 RSS URL 시도 ({url_idx}/{len(candidate_urls) - 1}): {feed_url}")
+        try:
+            raw_data = fetch_url_bytes(feed_url, timeout=15, max_retries=2)
+            xml_text = decode_html_bytes(raw_data)
 
-        root = ET.fromstring(xml_text)
-        entries = root.findall(".//item")
+            root = ET.fromstring(xml_text)
+            entries = root.findall(".//item")
+            if not entries:
+                entries = [el for el in root.iter() if el.tag.split("}")[-1].lower() == "entry"]
 
-        for entry in entries:
-            if len(items) >= target:
+            stats["raw_entries"] = len(entries)
+            stats["used_url"] = feed_url
+            seen_in_feed = set()
+
+            for entry in entries:
+                if len(items) >= target:
+                    break
+                link = _extract_entry_link(entry)
+                if not link:
+                    stats["skipped_no_link"] += 1
+                    continue
+                if link in history_set or link in seen_in_feed:
+                    stats["skipped_duplicate"] += 1
+                    continue
+                seen_in_feed.add(link)
+
+                title = _extract_entry_text(entry, ("title",))
+                desc = _extract_entry_text(entry, ("description", "summary", "content"))
+                feed_img = _extract_entry_image(entry, desc)
+
+                items.append({
+                    "source": feed_conf["name"],
+                    "category": feed_conf["category"],
+                    "title": title,
+                    "link": link,
+                    "feed_img": feed_img,
+                    "feed_desc": desc
+                })
+
+            stats["collected"] = len(items)
+            print(
+                f"[{feed_conf['name']}] RSS 파싱 완료: 원본 {stats['raw_entries']}건 | "
+                f"중복 제외 {stats['skipped_duplicate']}건 | 링크누락 {stats['skipped_no_link']}건 | "
+                f"신규 후보 {stats['collected']}건"
+            )
+            if items:
                 break
-            link_el = entry.find("link")
-            guid_el = entry.find("guid")
-            link = ""
-            if link_el is not None and link_el.text:
-                link = link_el.text.strip()
-            elif guid_el is not None and guid_el.text:
-                link = guid_el.text.strip()
+            else:
+                stats["errors"].append(f"신규 미발행 기사 0건 ({feed_url})")
+        except Exception as e:
+            err_msg = f"{type(e).__name__}: {e}"
+            stats["errors"].append(f"{feed_url} -> {err_msg}")
+            print(f"[{feed_conf['name']}] RSS 수집 오류 ({feed_url}): {err_msg}")
 
-            if not link or link in history_set:
-                continue
-
-            title_el = entry.find("title")
-            desc_el = entry.find("description")
-            title = title_el.text.strip() if title_el is not None and title_el.text else ""
-            desc = desc_el.text.strip() if desc_el is not None and desc_el.text else ""
-
-            feed_img = ""
-            enc = entry.find("enclosure")
-            if enc is not None and enc.attrib.get("url"):
-                feed_img = enc.attrib["url"]
-            elif desc:
-                d_soup = BeautifulSoup(desc, "html.parser")
-                img_tag = d_soup.find("img")
-                if img_tag and img_tag.get("src"):
-                    feed_img = img_tag["src"]
-
-            items.append({
-                "source": feed_conf["name"],
-                "category": feed_conf["category"],
-                "title": title,
-                "link": link,
-                "feed_img": feed_img,
-                "feed_desc": desc
-            })
-    except Exception as e:
-        print(f"[{feed_conf['name']}] RSS 수집 오류: {e}")
-
+    if return_stats:
+        return items, stats
     return items
 
 

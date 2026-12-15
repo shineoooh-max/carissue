@@ -27,18 +27,23 @@ FEEDS_MORNING = [
         "name": "오토헤럴드",
         "category": "국내 이슈",
         "url": "http://www.autoherald.co.kr/rss/allArticle.xml",
+        "backup_urls": [
+            "https://www.autoherald.co.kr/rss/allArticle.xml"
+        ],
         "target_count": 1
     },
     {
         "name": "모터그래프",
         "category": "국내 이슈",
         "url": "https://www.motorgraph.com/rss/allArticle.xml",
+        "backup_urls": [],
         "target_count": 1
     },
     {
         "name": "카가이",
         "category": "국내 이슈",
         "url": "https://www.carguy.kr/rss/allArticle.xml",
+        "backup_urls": [],
         "target_count": 1
     }
 ]
@@ -48,24 +53,52 @@ FEEDS_EVENING = [
         "name": "Carscoops",
         "category": "글로벌 뉴스",
         "url": "https://www.carscoops.com/feed/",
+        "backup_urls": [
+            "https://news.google.com/rss/search?q=site:carscoops.com+when:3d&hl=en-US&gl=US&ceid=US:en"
+        ],
         "target_count": 1
     },
     {
         "name": "Motor1",
         "category": "글로벌 뉴스",
         "url": "https://www.motor1.com/rss/news/all/",
+        "backup_urls": [
+            "https://news.google.com/rss/search?q=site:motor1.com/news+when:3d&hl=en-US&gl=US&ceid=US:en"
+        ],
         "target_count": 1
     },
     {
         "name": "InsideEVs",
         "category": "글로벌 뉴스",
         "url": "https://insideevs.com/rss/news/all/",
+        "backup_urls": [
+            "https://news.google.com/rss/search?q=site:insideevs.com/news+when:3d&hl=en-US&gl=US&ceid=US:en"
+        ],
+        "target_count": 1
+    }
+]
+
+# 글로벌 1차 소스 실패·차단·후보 부족 시 자동 투입되는 다중 백업 RSS 풀
+FEEDS_EVENING_BACKUPS = [
+    {
+        "name": "Electrek",
+        "category": "글로벌 뉴스",
+        "url": "https://electrek.co/feed/",
+        "backup_urls": [],
         "target_count": 1
     },
     {
         "name": "Car and Driver",
         "category": "글로벌 뉴스",
         "url": "https://www.caranddriver.com/rss/all.xml/",
-        "target_count": 0
+        "backup_urls": [],
+        "target_count": 1
+    },
+    {
+        "name": "Google News Global Auto",
+        "category": "글로벌 뉴스",
+        "url": "https://news.google.com/rss/search?q=(Tesla+OR+Porsche+OR+BMW+OR+Mercedes+OR+Ferrari+OR+Hyundai+EV)+car+news+when:3d&hl=en-US&gl=US&ceid=US:en",
+        "backup_urls": [],
+        "target_count": 1
     }
 ]

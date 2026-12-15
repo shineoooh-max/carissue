@@ -2,7 +2,10 @@ name: Auto Article Publisher
 
 on:
   schedule:
-    - cron: '0 23,9 * * *'
+    # 국내 이슈: 매일 KST 08:17 (UTC 23:17) - 정각 혼잡 및 인스타 워크플로우 충돌 회피
+    - cron: '17 23 * * *'
+    # 글로벌 뉴스: 매일 KST 18:23 (UTC 09:23) - 정각 혼잡 및 인스타 워크플로우 충돌 회피
+    - cron: '23 9 * * *'
   workflow_dispatch:
     inputs:
       design_only:
@@ -10,12 +13,22 @@ on:
         required: false
         default: 'true'
         type: boolean
+      feed_mode:
+        description: '수집 모드 (auto: 스케줄/시각 자동, morning: 국내, evening: 글로벌, both: 국내+글로벌)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - morning
+          - evening
+          - both
 
 permissions:
   contents: write
 
 concurrency:
-  group: carissue-repo-lock
+  group: carissue-auto-publisher
   cancel-in-progress: false
 
 jobs:
@@ -38,10 +51,26 @@ jobs:
         run: |
           pip install -U google-genai beautifulsoup4
 
+      - name: Resolve Feed Mode
+        id: feed_step
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MODE="${{ github.event.inputs.feed_mode || 'auto' }}"
+          elif [ "${{ github.event.schedule }}" = "23 9 * * *" ]; then
+            MODE="evening"
+          elif [ "${{ github.event.schedule }}" = "17 23 * * *" ]; then
+            MODE="morning"
+          else
+            MODE="auto"
+          fi
+          echo "FEED_MODE=$MODE" >> $GITHUB_OUTPUT
+          echo "Resolved FEED_MODE=$MODE (event=${{ github.event_name }}, schedule='${{ github.event.schedule }}')"
+
       - name: Run Builder Script
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DESIGN_ONLY: ${{ github.event.inputs.design_only || 'false' }}
+          FEED_MODE: ${{ steps.feed_step.outputs.FEED_MODE }}
         run: |
           python -m py_compile config.py parser.py builder.py
           python -u builder.py
@@ -54,7 +83,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Auto: build site and articles"
+            git commit -m "Auto: build site and articles (${{ steps.feed_step.outputs.FEED_MODE }})"
             git pull --rebase --autostash origin main
             git push origin main
           fi
