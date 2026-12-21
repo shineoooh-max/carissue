@@ -5,6 +5,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone, timedelta
@@ -74,17 +75,167 @@ CAR_BRAND_MODEL_GROUPS = [
 CAPTION_PROFILE_CTA = "👉 자세한 제원·가격 비교는 프로필 링크(@carissuemag)에서 확인하세요!"
 
 
+NO_NEW_ARTICLES_MSG = "No new articles to publish to Instagram. Skipping."
+
+
+def normalize_title(title):
+    """비교용 제목 정규화: 따옴표·기호·공백 제거 후 소문자화"""
+    if not title:
+        return ""
+    return re.sub(r"[^\w가-힣]+", "", title.strip().lower())
+
+
+def normalize_article_url(url):
+    """비교용 기사 URL 정규화: 쿼리·프래그먼트·후행 슬래시 제거 후 소문자화"""
+    if not url:
+        return ""
+    u = url.strip()
+    if not u:
+        return ""
+    parsed = urlparse(u)
+    if parsed.scheme and parsed.netloc:
+        return f"{parsed.scheme.lower()}://{parsed.netloc.lower()}{parsed.path.rstrip('/')}".lower()
+    return u.rstrip("/").lower()
+
+
 def load_state():
+    state = {
+        "articles": [],
+        "bigmatches": [],
+        "urls": [],
+        "normalized_titles": [],
+        "records": [],
+    }
     if os.path.exists(STATE_FILE):
         with open(STATE_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {"articles": [], "bigmatches": []}
+            loaded = json.load(f)
+        if isinstance(loaded, dict):
+            state["articles"] = list(loaded.get("articles", []))
+            state["bigmatches"] = list(loaded.get("bigmatches", []))
+            state["urls"] = list(loaded.get("urls", []))
+            state["normalized_titles"] = list(loaded.get("normalized_titles", []))
+            state["records"] = list(loaded.get("records", []))
+    return state
 
 
 def save_state(state):
     os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
     with open(STATE_FILE, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=2)
+
+
+def clear_pending_file():
+    if os.path.exists(PENDING_FILE):
+        try:
+            os.remove(PENDING_FILE)
+        except OSError:
+            pass
+
+
+def _extract_title_fast(fpath):
+    """HTML 파일에서 기사 <h1> 제목만 빠르게 추출"""
+    try:
+        with open(fpath, "r", encoding="utf-8", errors="ignore") as f:
+            head = f.read(16000)
+        m = re.search(r'<h1[^>]*class=["\'][^"\']*post-title[^"\']*["\'][^>]*>(.*?)</h1>', head, flags=re.I | re.S)
+        if not m:
+            m = re.search(r"<h1[^>]*>(.*?)</h1>", head, flags=re.I | re.S)
+        if m:
+            return re.sub(r"<[^>]+>", "", m.group(1)).strip()
+    except Exception:
+        pass
+    return ""
+
+
+def build_published_index(state):
+    """이력 파일의 기사 ID(slug), 정규화 URL, 정규화 제목 인덱스를 통합 구축"""
+    ids = set()
+    urls = set()
+    titles = set()
+
+    for pid in state.get("articles", []):
+        if not pid:
+            continue
+        pid_clean = str(pid).strip().replace(".html", "")
+        ids.add(pid_clean)
+        urls.add(normalize_article_url(f"{config.SITE_URL}/posts/{pid_clean}.html"))
+        fpath = os.path.join(config.POSTS_DIR, f"{pid_clean}.html")
+        if os.path.exists(fpath):
+            t = _extract_title_fast(fpath)
+            nt = normalize_title(t)
+            if nt:
+                titles.add(nt)
+
+    for u in state.get("urls", []):
+        nu = normalize_article_url(str(u))
+        if nu:
+            urls.add(nu)
+
+    for t in state.get("normalized_titles", []):
+        nt = normalize_title(str(t))
+        if nt:
+            titles.add(nt)
+
+    for rec in state.get("records", []):
+        if not isinstance(rec, dict):
+            continue
+        if rec.get("id"):
+            ids.add(str(rec["id"]).strip().replace(".html", ""))
+        if rec.get("url"):
+            urls.add(normalize_article_url(str(rec["url"])))
+        if rec.get("title"):
+            nt = normalize_title(str(rec["title"]))
+            if nt:
+                titles.add(nt)
+        if rec.get("normalized_title"):
+            nt = normalize_title(str(rec["normalized_title"]))
+            if nt:
+                titles.add(nt)
+
+    return {"ids": ids, "urls": urls, "titles": titles}
+
+
+def is_article_already_published(state, post_id="", article_url="", title="", index=None):
+    """기사 ID(slug) / 정규화 URL / 정규화 제목 중 하나라도 이력에 있으면 (True, 사유) 반환"""
+    idx = index or build_published_index(state)
+    pid_clean = (post_id or "").strip().replace(".html", "")
+    if pid_clean and pid_clean in idx["ids"]:
+        return True, f"id={pid_clean}"
+    nu = normalize_article_url(article_url)
+    if nu and nu in idx["urls"]:
+        return True, f"url={nu}"
+    nt = normalize_title(title)
+    if nt and nt in idx["titles"]:
+        return True, f"title={title}"
+    return False, ""
+
+
+def record_published(state, mode, item_id, article_url="", title="", media_id=""):
+    """발행 완료된 기사/빅매치의 ID, URL, 정규화 제목을 이력 파일에 즉시 기록"""
+    if mode == "article":
+        pid_clean = (item_id or "").strip().replace(".html", "")
+        if pid_clean and pid_clean not in state["articles"]:
+            state["articles"].append(pid_clean)
+        norm_url = normalize_article_url(article_url or f"{config.SITE_URL}/posts/{pid_clean}.html")
+        if norm_url and norm_url not in state["urls"]:
+            state["urls"].append(norm_url)
+        norm_title = normalize_title(title)
+        if norm_title and norm_title not in state["normalized_titles"]:
+            state["normalized_titles"].append(norm_title)
+        existing_rec_ids = {r.get("id") for r in state.get("records", []) if isinstance(r, dict)}
+        if pid_clean and pid_clean not in existing_rec_ids:
+            state["records"].append({
+                "id": pid_clean,
+                "url": norm_url,
+                "title": (title or "").strip(),
+                "normalized_title": norm_title,
+                "media_id": str(media_id or ""),
+                "published_at": datetime.now(KST).isoformat(),
+            })
+    else:
+        if item_id and item_id not in state["bigmatches"]:
+            state["bigmatches"].append(item_id)
+    save_state(state)
 
 
 def strip_urls(text):
@@ -494,26 +645,44 @@ def parse_article_html(fpath):
 def pick_next_unpublished_article(state, target_post_id=None):
     if not os.path.exists(config.POSTS_DIR):
         return None
+    pub_index = build_published_index(state)
+
     if target_post_id:
         fname = target_post_id if target_post_id.endswith(".html") else f"{target_post_id}.html"
         fpath = os.path.join(config.POSTS_DIR, fname)
         if not os.path.exists(fpath):
             print(f"[WARN] 지정된 기사 파일이 없습니다: {fpath}")
             return None
-        return parse_article_html(fpath)
+        item = parse_article_html(fpath)
+        if not item:
+            return None
+        is_dup, reason = is_article_already_published(
+            state, item["id"], item["article_url"], item["title"], index=pub_index
+        )
+        if is_dup:
+            print(f"[SKIP] 이미 발행된 기사입니다 ({reason}): {item['id']} - {item['title']}")
+            return None
+        return item
 
-    published = set(state.get("articles", []))
     files = sorted(
         [f for f in os.listdir(config.POSTS_DIR) if f.startswith("post_") and f.endswith(".html")],
         reverse=True,
     )
     for fname in files:
         post_id = fname.replace(".html", "")
-        if post_id in published:
+        article_url = f"{config.SITE_URL}/posts/{post_id}.html"
+        if post_id in pub_index["ids"] or normalize_article_url(article_url) in pub_index["urls"]:
             continue
         item = parse_article_html(os.path.join(config.POSTS_DIR, fname))
-        if item:
-            return item
+        if not item:
+            continue
+        is_dup, reason = is_article_already_published(
+            state, item["id"], item["article_url"], item["title"], index=pub_index
+        )
+        if is_dup:
+            print(f"[SKIP] 중복 이력 감지로 건너뜀 ({reason}): {item['id']} - {item['title']}")
+            continue
+        return item
     return None
 
 
@@ -576,7 +745,8 @@ def _build_versioned_image_manifest(card_paths):
 def prepare_article(state, target_post_id=None):
     item = pick_next_unpublished_article(state, target_post_id=target_post_id)
     if not item:
-        print("[INFO] 새로 발행할 미게시 기사가 없습니다.")
+        clear_pending_file()
+        print(NO_NEW_ARTICLES_MSG)
         return None
     print(f"[PREPARE] 기사 카드뉴스 생성: {item['id']} - {item['title']} (수집 이미지 {len(item['images'])}장)")
     summary = extract_summary_with_gemini(
@@ -600,6 +770,7 @@ def prepare_article(state, target_post_id=None):
     manifest = {
         "mode": "article",
         "item_id": item["id"],
+        "title": item["title"],
         "article_url": item["article_url"],
         "image_urls": image_urls,
         "image_sha256s": image_sha256s,
@@ -614,7 +785,9 @@ def prepare_article(state, target_post_id=None):
 
 def prepare_bigmatch(state):
     if not os.path.exists("matches.json"):
+        clear_pending_file()
         print("[WARN] matches.json이 없습니다.")
+        print(NO_NEW_ARTICLES_MSG)
         return None
     with open("matches.json", "r", encoding="utf-8") as f:
         matches = json.load(f)
@@ -626,7 +799,9 @@ def prepare_bigmatch(state):
     item_id = f"{week_key}:{match_data['id']}"
 
     if item_id in set(state.get("bigmatches", [])):
+        clear_pending_file()
         print(f"[INFO] 이번 주 빅매치({item_id})는 이미 발행되었습니다.")
+        print(NO_NEW_ARTICLES_MSG)
         return None
 
     # 실제 누적 투표수 확인 (정적 사이트 서버리스 환경 기본값 0 -> 10표 미만 방어 로직 자동 작동)
@@ -638,6 +813,7 @@ def prepare_bigmatch(state):
     manifest = {
         "mode": "bigmatch",
         "item_id": item_id,
+        "title": f"{match_data['title_a']} VS {match_data['title_b']}",
         "article_url": f"{config.SITE_URL}/rivals.html",
         "image_urls": image_urls,
         "image_sha256s": image_sha256s,
@@ -690,15 +866,53 @@ def check_url_accessible(url, expected_sha256=None, max_retries=16, interval_sec
 def graph_post(endpoint, params):
     data = urllib.parse.urlencode(params).encode("utf-8")
     req = urllib.request.Request(f"{GRAPH_BASE}/{endpoint}", data=data, method="POST")
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        err_body = ""
+        try:
+            err_body = e.read().decode("utf-8", errors="ignore")
+        except Exception:
+            pass
+        print(f"[IG ERROR] POST {endpoint} -> HTTP {e.code}: {err_body}")
+        raise
 
 
 def graph_get(endpoint, params):
     qs = urllib.parse.urlencode(params)
     req = urllib.request.Request(f"{GRAPH_BASE}/{endpoint}?{qs}", method="GET")
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        err_body = ""
+        try:
+            err_body = e.read().decode("utf-8", errors="ignore")
+        except Exception:
+            pass
+        print(f"[IG ERROR] GET {endpoint} -> HTTP {e.code}: {err_body}")
+        raise
+
+
+def find_matching_live_ig_media(ig_user_id, access_token, title_or_headline, limit=12):
+    """실제 인스타그램 피드 최근 게시물 중 동일 제목 게시물이 이미 올라가 있는지 대조"""
+    target_norm = normalize_title(title_or_headline)
+    if not target_norm:
+        return None
+    try:
+        res = graph_get(
+            f"{ig_user_id}/media",
+            {"fields": "id,caption,timestamp", "limit": str(limit), "access_token": access_token},
+        )
+        for item in res.get("data", []):
+            cap = (item.get("caption") or "").strip()
+            first_line = cap.splitlines()[0].strip() if cap else ""
+            if normalize_title(first_line) == target_norm:
+                return item.get("id")
+    except Exception as e:
+        print(f"[WARN] 인스타그램 최근 피드 중복 대조 생략: {e}")
+    return None
 
 
 def wait_container_finished(container_id, access_token, timeout_sec=60):
@@ -716,13 +930,34 @@ def wait_container_finished(container_id, access_token, timeout_sec=60):
 
 def publish_pending(dry_run=False):
     if not os.path.exists(PENDING_FILE):
-        print("[INFO] 대기 중인 발행 매니페스트가 없습니다.")
+        print(NO_NEW_ARTICLES_MSG)
         return
     with open(PENDING_FILE, "r", encoding="utf-8") as f:
         manifest = json.load(f)
 
+    mode = manifest.get("mode", "article")
+    item_id = manifest.get("item_id", "")
+    article_url = manifest.get("article_url", "")
+    caption_first_line = (manifest.get("caption") or "").splitlines()[0].strip() if manifest.get("caption") else ""
+    item_title = manifest.get("title") or caption_first_line
+
+    # 발행 직전 2차 중복 이력 체크 (ID / URL / 정규화 제목)
+    state = load_state()
+    if mode == "article":
+        is_dup, reason = is_article_already_published(state, item_id, article_url, item_title)
+        if is_dup:
+            clear_pending_file()
+            print(f"[SKIP] 발행 직전 중복 감지({reason}): {item_id} - {item_title}")
+            print(NO_NEW_ARTICLES_MSG)
+            return
+    elif item_id in set(state.get("bigmatches", [])):
+        clear_pending_file()
+        print(f"[SKIP] 이미 발행된 빅매치입니다: {item_id}")
+        print(NO_NEW_ARTICLES_MSG)
+        return
+
     if dry_run:
-        print(f"[DRY-RUN] 업로드 생략: {manifest['item_id']}")
+        print(f"[DRY-RUN] 업로드 생략: {item_id} ({item_title})")
         return
 
     ig_user_id = os.environ.get("IG_USER_ID")
@@ -731,9 +966,18 @@ def publish_pending(dry_run=False):
         print("[SKIP] IG_USER_ID 또는 IG_ACCESS_TOKEN이 없어 인스타 업로드를 건너뜁니다.")
         return
 
+    # 실제 인스타그램 피드 최근 게시물과 3차 중복 대조 (이력 누락으로 인한 재발행 차단)
+    existing_media_id = find_matching_live_ig_media(ig_user_id, ig_token, item_title, limit=12)
+    if existing_media_id:
+        print(f"[SKIP] 인스타그램 피드에 동일 기사 이미 존재(Media ID: {existing_media_id}) -> 이력 동기화 후 건너뜀")
+        record_published(state, mode, item_id, article_url=article_url, title=item_title, media_id=existing_media_id)
+        clear_pending_file()
+        print(NO_NEW_ARTICLES_MSG)
+        return
+
     # 안전장치: 본사이트 기사 HTML 및 3장 이미지 공개 URL 접근 + 최신 SHA-256 일치 검증 (최대 240초 대기)
-    if not check_url_accessible(manifest["article_url"], max_retries=16, interval_sec=15):
-        print(f"[SKIP] 기사 공개 URL 접근 실패로 인스타 업로드를 건너뜁니다: {manifest['article_url']}")
+    if not check_url_accessible(article_url, max_retries=16, interval_sec=15):
+        print(f"[SKIP] 기사 공개 URL 접근 실패로 인스타 업로드를 건너뜁니다: {article_url}")
         return
 
     sha_list = manifest.get("image_sha256s") or [None] * len(manifest["image_urls"])
@@ -769,20 +1013,38 @@ def publish_pending(dry_run=False):
     wait_container_finished(parent_id, ig_token)
     print(f"[IG] 부모 캐러셀 컨테이너 완료: {parent_id}")
 
-    # 3단계: 최종 게시
-    pub_res = graph_post(
-        f"{ig_user_id}/media_publish",
-        {"creation_id": parent_id, "access_token": ig_token},
-    )
-    print(f"[IG] 최종 게시 완료! Media ID: {pub_res.get('id')}")
+    # 3단계: 최종 게시 (Meta Graph API가 실제 게시 후 HTTP 403 등 오류를 반환하는 케이스까지 검증)
+    media_id = ""
+    try:
+        pub_res = graph_post(
+            f"{ig_user_id}/media_publish",
+            {"creation_id": parent_id, "access_token": ig_token},
+        )
+        media_id = str(pub_res.get("id") or "")
+        print(f"[IG] 최종 게시 완료! Media ID: {media_id}")
+    except urllib.error.HTTPError as e:
+        time.sleep(3)
+        published_confirmed = False
+        try:
+            st = graph_get(parent_id, {"fields": "status_code", "access_token": ig_token})
+            if st.get("status_code") == "PUBLISHED":
+                published_confirmed = True
+                print(f"[IG] media_publish HTTP {e.code} 응답 후 컨테이너 PUBLISHED 상태 확인됨!")
+        except Exception:
+            pass
+        if not published_confirmed:
+            live_id = find_matching_live_ig_media(ig_user_id, ig_token, item_title, limit=5)
+            if live_id:
+                published_confirmed = True
+                media_id = str(live_id)
+                print(f"[IG] media_publish HTTP {e.code} 응답 후 실제 피드 게시 확인됨 (Media ID: {media_id})")
+        if not published_confirmed:
+            raise
 
-    # 상태 파일 기록 및 pending 정리
-    state = load_state()
-    bucket = "articles" if manifest["mode"] == "article" else "bigmatches"
-    if manifest["item_id"] not in state[bucket]:
-        state[bucket].append(manifest["item_id"])
-    save_state(state)
-    os.remove(PENDING_FILE)
+    # 상태 파일 즉시 기록 및 pending 정리 (ID / URL / 정규화 제목 모두 저장)
+    record_published(state, mode, item_id, article_url=article_url, title=item_title, media_id=media_id)
+    clear_pending_file()
+    print(f"[OK] 발행 이력 저장 완료: {item_id} ({item_title})")
 
 
 def main():

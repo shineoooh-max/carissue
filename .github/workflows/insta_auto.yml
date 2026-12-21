@@ -73,7 +73,7 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/insta_cards/ data/
+          git add -A assets/insta_cards/ data/
           if git diff --staged --quiet; then
             echo "No new card images to push."
           else
@@ -95,10 +95,11 @@ jobs:
           fi
 
       - name: Commit and Push Published State
+        if: ${{ !cancelled() }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/
+          git add -A data/
           if git diff --staged --quiet; then
             echo "No state changes to commit."
           else
