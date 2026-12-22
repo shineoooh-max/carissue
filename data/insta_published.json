@@ -25,7 +25,8 @@
     "post_1797646281_2",
     "post_1797818748_2",
     "post_1797818703_1",
-    "post_1797911852_2"
+    "post_1797911852_2",
+    "post_1797911807_1"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -59,7 +60,8 @@
     "https://carissue.koo1000.com/posts/post_1797646281_2.html",
     "https://carissue.koo1000.com/posts/post_1797818748_2.html",
     "https://carissue.koo1000.com/posts/post_1797818703_1.html",
-    "https://carissue.koo1000.com/posts/post_1797911852_2.html"
+    "https://carissue.koo1000.com/posts/post_1797911852_2.html",
+    "https://carissue.koo1000.com/posts/post_1797911807_1.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -87,7 +89,8 @@
     "6분50초벽깬전기슈퍼카덴자z뉘르부르크링제패",
     "경영난빠진볼보모회사지리차에핵심공장매각타진",
     "수입전기차오너79다음차도전기차",
-    "912마력괴물대형전기suv지커8x제원전격공개"
+    "912마력괴물대형전기suv지커8x제원전격공개",
+    "1회충전1130km주행현대일렉시티수소전기광역버스출격"
   ],
   "records": [
     {
@@ -297,6 +300,14 @@
       "normalized_title": "912마력괴물대형전기suv지커8x제원전격공개",
       "media_id": "18108355436033940",
       "published_at": "2026-12-22T14:03:13.452810+09:00"
+    },
+    {
+      "id": "post_1797911807_1",
+      "url": "https://carissue.koo1000.com/posts/post_1797911807_1.html",
+      "title": "1회 충전 1,130km 주행, 현대 '일렉시티 수소전기 광역버스' 출격",
+      "normalized_title": "1회충전1130km주행현대일렉시티수소전기광역버스출격",
+      "media_id": "18406903078164609",
+      "published_at": "2026-12-23T01:26:11.380632+09:00"
     }
   ]
 }
