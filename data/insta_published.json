@@ -24,7 +24,8 @@
     "post_1797560474_2",
     "post_1797646281_2",
     "post_1797818748_2",
-    "post_1797818703_1"
+    "post_1797818703_1",
+    "post_1797911852_2"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -57,7 +58,8 @@
     "https://carissue.koo1000.com/posts/post_1797560474_2.html",
     "https://carissue.koo1000.com/posts/post_1797646281_2.html",
     "https://carissue.koo1000.com/posts/post_1797818748_2.html",
-    "https://carissue.koo1000.com/posts/post_1797818703_1.html"
+    "https://carissue.koo1000.com/posts/post_1797818703_1.html",
+    "https://carissue.koo1000.com/posts/post_1797911852_2.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -84,7 +86,8 @@
     "하이브리드풀옵션6천만원돌파현대차더뉴싼타페계약시작",
     "6분50초벽깬전기슈퍼카덴자z뉘르부르크링제패",
     "경영난빠진볼보모회사지리차에핵심공장매각타진",
-    "수입전기차오너79다음차도전기차"
+    "수입전기차오너79다음차도전기차",
+    "912마력괴물대형전기suv지커8x제원전격공개"
   ],
   "records": [
     {
@@ -286,6 +289,14 @@
       "normalized_title": "수입전기차오너79다음차도전기차",
       "media_id": "18291189037293406",
       "published_at": "2026-12-22T03:31:57.970181+09:00"
+    },
+    {
+      "id": "post_1797911852_2",
+      "url": "https://carissue.koo1000.com/posts/post_1797911852_2.html",
+      "title": "912마력 괴물 대형 전기 SUV, 지커 8X 제원 전격 공개",
+      "normalized_title": "912마력괴물대형전기suv지커8x제원전격공개",
+      "media_id": "18108355436033940",
+      "published_at": "2026-12-22T14:03:13.452810+09:00"
     }
   ]
 }
