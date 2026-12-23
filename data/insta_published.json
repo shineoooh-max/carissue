@@ -26,7 +26,8 @@
     "post_1797818748_2",
     "post_1797818703_1",
     "post_1797911852_2",
-    "post_1797911807_1"
+    "post_1797911807_1",
+    "post_1797996119_2"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -61,7 +62,8 @@
     "https://carissue.koo1000.com/posts/post_1797818748_2.html",
     "https://carissue.koo1000.com/posts/post_1797818703_1.html",
     "https://carissue.koo1000.com/posts/post_1797911852_2.html",
-    "https://carissue.koo1000.com/posts/post_1797911807_1.html"
+    "https://carissue.koo1000.com/posts/post_1797911807_1.html",
+    "https://carissue.koo1000.com/posts/post_1797996119_2.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -90,7 +92,8 @@
     "경영난빠진볼보모회사지리차에핵심공장매각타진",
     "수입전기차오너79다음차도전기차",
     "912마력괴물대형전기suv지커8x제원전격공개",
-    "1회충전1130km주행현대일렉시티수소전기광역버스출격"
+    "1회충전1130km주행현대일렉시티수소전기광역버스출격",
+    "유럽휩쓴기아pv5글로벌누적7만대돌파"
   ],
   "records": [
     {
@@ -308,6 +311,14 @@
       "normalized_title": "1회충전1130km주행현대일렉시티수소전기광역버스출격",
       "media_id": "18406903078164609",
       "published_at": "2026-12-23T01:26:11.380632+09:00"
+    },
+    {
+      "id": "post_1797996119_2",
+      "url": "https://carissue.koo1000.com/posts/post_1797996119_2.html",
+      "title": "유럽 휩쓴 기아 PV5, 글로벌 누적 7만 대 돌파",
+      "normalized_title": "유럽휩쓴기아pv5글로벌누적7만대돌파",
+      "media_id": "18151876477567180",
+      "published_at": "2026-12-23T13:18:57.143838+09:00"
     }
   ]
 }
