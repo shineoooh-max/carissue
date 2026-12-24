@@ -28,7 +28,8 @@
     "post_1797911852_2",
     "post_1797911807_1",
     "post_1797996119_2",
-    "post_1797996074_1"
+    "post_1797996074_1",
+    "post_1798082229_2"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -65,7 +66,8 @@
     "https://carissue.koo1000.com/posts/post_1797911852_2.html",
     "https://carissue.koo1000.com/posts/post_1797911807_1.html",
     "https://carissue.koo1000.com/posts/post_1797996119_2.html",
-    "https://carissue.koo1000.com/posts/post_1797996074_1.html"
+    "https://carissue.koo1000.com/posts/post_1797996074_1.html",
+    "https://carissue.koo1000.com/posts/post_1798082229_2.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -96,7 +98,8 @@
     "912마력괴물대형전기suv지커8x제원전격공개",
     "1회충전1130km주행현대일렉시티수소전기광역버스출격",
     "유럽휩쓴기아pv5글로벌누적7만대돌파",
-    "제네시스gv80하이브리드의정숙함숨은기어오일기술이완성한다"
+    "제네시스gv80하이브리드의정숙함숨은기어오일기술이완성한다",
+    "4천만원대플래그십의반란kgm렉스턴phev전격공개"
   ],
   "records": [
     {
@@ -330,6 +333,14 @@
       "normalized_title": "제네시스gv80하이브리드의정숙함숨은기어오일기술이완성한다",
       "media_id": "18120250157621380",
       "published_at": "2026-12-24T01:14:01.821165+09:00"
+    },
+    {
+      "id": "post_1798082229_2",
+      "url": "https://carissue.koo1000.com/posts/post_1798082229_2.html",
+      "title": "4천만 원대 플래그십의 반란, KGM '렉스턴 PHEV' 전격 공개",
+      "normalized_title": "4천만원대플래그십의반란kgm렉스턴phev전격공개",
+      "media_id": "18041996951854294",
+      "published_at": "2026-12-24T13:26:29.576352+09:00"
     }
   ]
 }
