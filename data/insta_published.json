@@ -30,7 +30,8 @@
     "post_1797996119_2",
     "post_1797996074_1",
     "post_1798082229_2",
-    "post_1798082197_1"
+    "post_1798082197_1",
+    "post_1798168061_2"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -69,7 +70,8 @@
     "https://carissue.koo1000.com/posts/post_1797996119_2.html",
     "https://carissue.koo1000.com/posts/post_1797996074_1.html",
     "https://carissue.koo1000.com/posts/post_1798082229_2.html",
-    "https://carissue.koo1000.com/posts/post_1798082197_1.html"
+    "https://carissue.koo1000.com/posts/post_1798082197_1.html",
+    "https://carissue.koo1000.com/posts/post_1798168061_2.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -102,7 +104,8 @@
     "유럽휩쓴기아pv5글로벌누적7만대돌파",
     "제네시스gv80하이브리드의정숙함숨은기어오일기술이완성한다",
     "4천만원대플래그십의반란kgm렉스턴phev전격공개",
-    "4390만원의게임체인저kgm렉스턴phev전격공개"
+    "4390만원의게임체인저kgm렉스턴phev전격공개",
+    "지커2027년한국시장대반격007gt부터1381마력phev까지3종출격"
   ],
   "records": [
     {
@@ -352,6 +355,14 @@
       "normalized_title": "4390만원의게임체인저kgm렉스턴phev전격공개",
       "media_id": "17980056786189040",
       "published_at": "2026-12-25T01:04:36.646805+09:00"
+    },
+    {
+      "id": "post_1798168061_2",
+      "url": "https://carissue.koo1000.com/posts/post_1798168061_2.html",
+      "title": "지커, 2027년 한국 시장 대반격…007 GT부터 1381마력 PHEV까지 3종 출격",
+      "normalized_title": "지커2027년한국시장대반격007gt부터1381마력phev까지3종출격",
+      "media_id": "17921913804509521",
+      "published_at": "2026-12-25T13:03:59.629431+09:00"
     }
   ]
 }
