@@ -31,7 +31,8 @@
     "post_1797996074_1",
     "post_1798082229_2",
     "post_1798082197_1",
-    "post_1798168061_2"
+    "post_1798168061_2",
+    "post_1798168028_1"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -71,7 +72,8 @@
     "https://carissue.koo1000.com/posts/post_1797996074_1.html",
     "https://carissue.koo1000.com/posts/post_1798082229_2.html",
     "https://carissue.koo1000.com/posts/post_1798082197_1.html",
-    "https://carissue.koo1000.com/posts/post_1798168061_2.html"
+    "https://carissue.koo1000.com/posts/post_1798168061_2.html",
+    "https://carissue.koo1000.com/posts/post_1798168028_1.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -105,7 +107,8 @@
     "제네시스gv80하이브리드의정숙함숨은기어오일기술이완성한다",
     "4천만원대플래그십의반란kgm렉스턴phev전격공개",
     "4390만원의게임체인저kgm렉스턴phev전격공개",
-    "지커2027년한국시장대반격007gt부터1381마력phev까지3종출격"
+    "지커2027년한국시장대반격007gt부터1381마력phev까지3종출격",
+    "잠든슈퍼카를깨우다마가리가와보소사이2026"
   ],
   "records": [
     {
@@ -363,6 +366,14 @@
       "normalized_title": "지커2027년한국시장대반격007gt부터1381마력phev까지3종출격",
       "media_id": "17921913804509521",
       "published_at": "2026-12-25T13:03:59.629431+09:00"
+    },
+    {
+      "id": "post_1798168028_1",
+      "url": "https://carissue.koo1000.com/posts/post_1798168028_1.html",
+      "title": "잠든 슈퍼카를 깨우다, ‘마가리가와 보소사이 2026’",
+      "normalized_title": "잠든슈퍼카를깨우다마가리가와보소사이2026",
+      "media_id": "18188931898425795",
+      "published_at": "2026-12-26T01:12:37.487858+09:00"
     }
   ]
 }
