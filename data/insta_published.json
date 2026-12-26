@@ -32,7 +32,8 @@
     "post_1798082229_2",
     "post_1798082197_1",
     "post_1798168061_2",
-    "post_1798168028_1"
+    "post_1798168028_1",
+    "post_1798254088_2"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -73,7 +74,8 @@
     "https://carissue.koo1000.com/posts/post_1798082229_2.html",
     "https://carissue.koo1000.com/posts/post_1798082197_1.html",
     "https://carissue.koo1000.com/posts/post_1798168061_2.html",
-    "https://carissue.koo1000.com/posts/post_1798168028_1.html"
+    "https://carissue.koo1000.com/posts/post_1798168028_1.html",
+    "https://carissue.koo1000.com/posts/post_1798254088_2.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -108,7 +110,8 @@
     "4천만원대플래그십의반란kgm렉스턴phev전격공개",
     "4390만원의게임체인저kgm렉스턴phev전격공개",
     "지커2027년한국시장대반격007gt부터1381마력phev까지3종출격",
-    "잠든슈퍼카를깨우다마가리가와보소사이2026"
+    "잠든슈퍼카를깨우다마가리가와보소사이2026",
+    "디펜더와완전히다른얼굴byd랜드로버와소송전반격"
   ],
   "records": [
     {
@@ -374,6 +377,14 @@
       "normalized_title": "잠든슈퍼카를깨우다마가리가와보소사이2026",
       "media_id": "18188931898425795",
       "published_at": "2026-12-26T01:12:37.487858+09:00"
+    },
+    {
+      "id": "post_1798254088_2",
+      "url": "https://carissue.koo1000.com/posts/post_1798254088_2.html",
+      "title": "\"디펜더와 완전히 다른 얼굴\" BYD, 랜드로버와 소송전 반격",
+      "normalized_title": "디펜더와완전히다른얼굴byd랜드로버와소송전반격",
+      "media_id": "18137899288687926",
+      "published_at": "2026-12-26T13:02:13.453923+09:00"
     }
   ]
 }
