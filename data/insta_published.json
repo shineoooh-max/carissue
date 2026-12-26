@@ -33,7 +33,8 @@
     "post_1798082197_1",
     "post_1798168061_2",
     "post_1798168028_1",
-    "post_1798254088_2"
+    "post_1798254088_2",
+    "post_1798254045_1"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -75,7 +76,8 @@
     "https://carissue.koo1000.com/posts/post_1798082197_1.html",
     "https://carissue.koo1000.com/posts/post_1798168061_2.html",
     "https://carissue.koo1000.com/posts/post_1798168028_1.html",
-    "https://carissue.koo1000.com/posts/post_1798254088_2.html"
+    "https://carissue.koo1000.com/posts/post_1798254088_2.html",
+    "https://carissue.koo1000.com/posts/post_1798254045_1.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -111,7 +113,8 @@
     "4390만원의게임체인저kgm렉스턴phev전격공개",
     "지커2027년한국시장대반격007gt부터1381마력phev까지3종출격",
     "잠든슈퍼카를깨우다마가리가와보소사이2026",
-    "디펜더와완전히다른얼굴byd랜드로버와소송전반격"
+    "디펜더와완전히다른얼굴byd랜드로버와소송전반격",
+    "눈길엔랭글러봄엔글래디에이터강원도가지프를부르는계절"
   ],
   "records": [
     {
@@ -385,6 +388,14 @@
       "normalized_title": "디펜더와완전히다른얼굴byd랜드로버와소송전반격",
       "media_id": "18137899288687926",
       "published_at": "2026-12-26T13:02:13.453923+09:00"
+    },
+    {
+      "id": "post_1798254045_1",
+      "url": "https://carissue.koo1000.com/posts/post_1798254045_1.html",
+      "title": "눈길엔 랭글러, 봄엔 글래디에이터… 강원도가 지프를 부르는 계절",
+      "normalized_title": "눈길엔랭글러봄엔글래디에이터강원도가지프를부르는계절",
+      "media_id": "18121356749023846",
+      "published_at": "2026-12-27T00:29:17.808397+09:00"
     }
   ]
 }
