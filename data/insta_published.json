@@ -37,7 +37,8 @@
     "post_1798254045_1",
     "post_1798338968_2",
     "post_1798338938_1",
-    "post_1798426397_2"
+    "post_1798426397_2",
+    "post_1798426367_1"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -84,7 +85,8 @@
     "https://carissue.koo1000.com/posts/post_1798254045_1.html",
     "https://carissue.koo1000.com/posts/post_1798338968_2.html",
     "https://carissue.koo1000.com/posts/post_1798338938_1.html",
-    "https://carissue.koo1000.com/posts/post_1798426397_2.html"
+    "https://carissue.koo1000.com/posts/post_1798426397_2.html",
+    "https://carissue.koo1000.com/posts/post_1798426367_1.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -124,7 +126,8 @@
     "눈길엔랭글러봄엔글래디에이터강원도가지프를부르는계절",
     "팰리세이드보다큰데5400만원대byd덴자n8한국온다",
     "재규어tcs레이싱포뮬러e미래이끌차세대인재키운다",
-    "폭스바겐전기suvid크로스콘티넨탈타이어달고달린다"
+    "폭스바겐전기suvid크로스콘티넨탈타이어달고달린다",
+    "해치백무덤뚫은폭스바겐골프올해판매량87폭풍성장"
   ],
   "records": [
     {
@@ -430,6 +433,14 @@
       "normalized_title": "폭스바겐전기suvid크로스콘티넨탈타이어달고달린다",
       "media_id": "18153142963509764",
       "published_at": "2026-12-28T13:08:51.236141+09:00"
+    },
+    {
+      "id": "post_1798426367_1",
+      "url": "https://carissue.koo1000.com/posts/post_1798426367_1.html",
+      "title": "'해치백 무덤' 뚫은 폭스바겐 골프, 올해 판매량 87% 폭풍 성장",
+      "normalized_title": "해치백무덤뚫은폭스바겐골프올해판매량87폭풍성장",
+      "media_id": "17922185781561318",
+      "published_at": "2026-12-29T04:41:18.807946+09:00"
     }
   ]
 }
