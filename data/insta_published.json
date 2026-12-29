@@ -38,7 +38,8 @@
     "post_1798338968_2",
     "post_1798338938_1",
     "post_1798426397_2",
-    "post_1798426367_1"
+    "post_1798426367_1",
+    "post_1798519249_2"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -86,7 +87,8 @@
     "https://carissue.koo1000.com/posts/post_1798338968_2.html",
     "https://carissue.koo1000.com/posts/post_1798338938_1.html",
     "https://carissue.koo1000.com/posts/post_1798426397_2.html",
-    "https://carissue.koo1000.com/posts/post_1798426367_1.html"
+    "https://carissue.koo1000.com/posts/post_1798426367_1.html",
+    "https://carissue.koo1000.com/posts/post_1798519249_2.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -127,7 +129,8 @@
     "팰리세이드보다큰데5400만원대byd덴자n8한국온다",
     "재규어tcs레이싱포뮬러e미래이끌차세대인재키운다",
     "폭스바겐전기suvid크로스콘티넨탈타이어달고달린다",
-    "해치백무덤뚫은폭스바겐골프올해판매량87폭풍성장"
+    "해치백무덤뚫은폭스바겐골프올해판매량87폭풍성장",
+    "스텔란티스투자리프모터100만대돌파에도웃지못한이유"
   ],
   "records": [
     {
@@ -441,6 +444,14 @@
       "normalized_title": "해치백무덤뚫은폭스바겐골프올해판매량87폭풍성장",
       "media_id": "17922185781561318",
       "published_at": "2026-12-29T04:41:18.807946+09:00"
+    },
+    {
+      "id": "post_1798519249_2",
+      "url": "https://carissue.koo1000.com/posts/post_1798519249_2.html",
+      "title": "스텔란티스 투자 리프모터, 100만 대 돌파에도 웃지 못한 이유",
+      "normalized_title": "스텔란티스투자리프모터100만대돌파에도웃지못한이유",
+      "media_id": "18464518135124616",
+      "published_at": "2026-12-29T14:30:05.915113+09:00"
     }
   ]
 }
