@@ -39,7 +39,8 @@
     "post_1798338938_1",
     "post_1798426397_2",
     "post_1798426367_1",
-    "post_1798519249_2"
+    "post_1798519249_2",
+    "post_1798601592_2"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -88,7 +89,8 @@
     "https://carissue.koo1000.com/posts/post_1798338938_1.html",
     "https://carissue.koo1000.com/posts/post_1798426397_2.html",
     "https://carissue.koo1000.com/posts/post_1798426367_1.html",
-    "https://carissue.koo1000.com/posts/post_1798519249_2.html"
+    "https://carissue.koo1000.com/posts/post_1798519249_2.html",
+    "https://carissue.koo1000.com/posts/post_1798601592_2.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -130,7 +132,8 @@
     "재규어tcs레이싱포뮬러e미래이끌차세대인재키운다",
     "폭스바겐전기suvid크로스콘티넨탈타이어달고달린다",
     "해치백무덤뚫은폭스바겐골프올해판매량87폭풍성장",
-    "스텔란티스투자리프모터100만대돌파에도웃지못한이유"
+    "스텔란티스투자리프모터100만대돌파에도웃지못한이유",
+    "최대20도후륜조향품은1억원대대형suv창안아바타t09공개"
   ],
   "records": [
     {
@@ -452,6 +455,14 @@
       "normalized_title": "스텔란티스투자리프모터100만대돌파에도웃지못한이유",
       "media_id": "18464518135124616",
       "published_at": "2026-12-29T14:30:05.915113+09:00"
+    },
+    {
+      "id": "post_1798601592_2",
+      "url": "https://carissue.koo1000.com/posts/post_1798601592_2.html",
+      "title": "최대 20도 후륜 조향 품은 1억 원대 대형 SUV, 창안 아바타 T09 공개",
+      "normalized_title": "최대20도후륜조향품은1억원대대형suv창안아바타t09공개",
+      "media_id": "17999718627077748",
+      "published_at": "2026-12-30T13:30:20.380699+09:00"
     }
   ]
 }
