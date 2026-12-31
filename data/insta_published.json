@@ -41,7 +41,8 @@
     "post_1798426367_1",
     "post_1798519249_2",
     "post_1798601592_2",
-    "post_1798688662_2"
+    "post_1798688662_2",
+    "post_1798688606_1"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -92,7 +93,8 @@
     "https://carissue.koo1000.com/posts/post_1798426367_1.html",
     "https://carissue.koo1000.com/posts/post_1798519249_2.html",
     "https://carissue.koo1000.com/posts/post_1798601592_2.html",
-    "https://carissue.koo1000.com/posts/post_1798688662_2.html"
+    "https://carissue.koo1000.com/posts/post_1798688662_2.html",
+    "https://carissue.koo1000.com/posts/post_1798688606_1.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -136,7 +138,8 @@
     "해치백무덤뚫은폭스바겐골프올해판매량87폭풍성장",
     "스텔란티스투자리프모터100만대돌파에도웃지못한이유",
     "최대20도후륜조향품은1억원대대형suv창안아바타t09공개",
-    "byd도심자율주행무료선언sw가격파괴시작됐다"
+    "byd도심자율주행무료선언sw가격파괴시작됐다",
+    "협찬없이763만뷰데이터로뽑은2026올해의차"
   ],
   "records": [
     {
@@ -474,6 +477,14 @@
       "normalized_title": "byd도심자율주행무료선언sw가격파괴시작됐다",
       "media_id": "18132112766483855",
       "published_at": "2026-12-31T13:38:02.874431+09:00"
+    },
+    {
+      "id": "post_1798688606_1",
+      "url": "https://carissue.koo1000.com/posts/post_1798688606_1.html",
+      "title": "협찬 없이 763만 뷰 데이터로 뽑은 '2026 올해의 차'",
+      "normalized_title": "협찬없이763만뷰데이터로뽑은2026올해의차",
+      "media_id": "17999035014069179",
+      "published_at": "2027-01-01T01:57:24.315974+09:00"
     }
   ]
 }
