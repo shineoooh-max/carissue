@@ -42,7 +42,8 @@
     "post_1798519249_2",
     "post_1798601592_2",
     "post_1798688662_2",
-    "post_1798688606_1"
+    "post_1798688606_1",
+    "post_1798775444_2"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -94,7 +95,8 @@
     "https://carissue.koo1000.com/posts/post_1798519249_2.html",
     "https://carissue.koo1000.com/posts/post_1798601592_2.html",
     "https://carissue.koo1000.com/posts/post_1798688662_2.html",
-    "https://carissue.koo1000.com/posts/post_1798688606_1.html"
+    "https://carissue.koo1000.com/posts/post_1798688606_1.html",
+    "https://carissue.koo1000.com/posts/post_1798775444_2.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -139,7 +141,8 @@
     "스텔란티스투자리프모터100만대돌파에도웃지못한이유",
     "최대20도후륜조향품은1억원대대형suv창안아바타t09공개",
     "byd도심자율주행무료선언sw가격파괴시작됐다",
-    "협찬없이763만뷰데이터로뽑은2026올해의차"
+    "협찬없이763만뷰데이터로뽑은2026올해의차",
+    "4390만원부터시작하는렉스턴phev쇼핑몰팝업으로만난다"
   ],
   "records": [
     {
@@ -485,6 +488,14 @@
       "normalized_title": "협찬없이763만뷰데이터로뽑은2026올해의차",
       "media_id": "17999035014069179",
       "published_at": "2027-01-01T01:57:24.315974+09:00"
+    },
+    {
+      "id": "post_1798775444_2",
+      "url": "https://carissue.koo1000.com/posts/post_1798775444_2.html",
+      "title": "4,390만 원부터 시작하는 렉스턴 PHEV, 쇼핑몰 팝업으로 만난다",
+      "normalized_title": "4390만원부터시작하는렉스턴phev쇼핑몰팝업으로만난다",
+      "media_id": "18359628298266033",
+      "published_at": "2027-01-01T13:58:17.313189+09:00"
     }
   ]
 }
