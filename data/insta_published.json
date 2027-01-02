@@ -45,7 +45,8 @@
     "post_1798688606_1",
     "post_1798775444_2",
     "post_1798775408_1",
-    "post_1798860689_2"
+    "post_1798860689_2",
+    "post_1798860656_1"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -100,7 +101,8 @@
     "https://carissue.koo1000.com/posts/post_1798688606_1.html",
     "https://carissue.koo1000.com/posts/post_1798775444_2.html",
     "https://carissue.koo1000.com/posts/post_1798775408_1.html",
-    "https://carissue.koo1000.com/posts/post_1798860689_2.html"
+    "https://carissue.koo1000.com/posts/post_1798860689_2.html",
+    "https://carissue.koo1000.com/posts/post_1798860656_1.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -148,7 +150,8 @@
     "협찬없이763만뷰데이터로뽑은2026올해의차",
     "4390만원부터시작하는렉스턴phev쇼핑몰팝업으로만난다",
     "1회충전으로1468km질주현대차넥쏘기네스세계기록경신",
-    "볼보es90스탠다드서스펜션출시7600만원대플래그십의등장"
+    "볼보es90스탠다드서스펜션출시7600만원대플래그십의등장",
+    "300만대무료배포byd신의눈c도심주행보조푼다"
   ],
   "records": [
     {
@@ -518,6 +521,14 @@
       "normalized_title": "볼보es90스탠다드서스펜션출시7600만원대플래그십의등장",
       "media_id": "17883180273651128",
       "published_at": "2027-01-02T13:22:24.349640+09:00"
+    },
+    {
+      "id": "post_1798860656_1",
+      "url": "https://carissue.koo1000.com/posts/post_1798860656_1.html",
+      "title": "300만 대 무료 배포! BYD ‘신의 눈 C’ 도심 주행 보조 푼다",
+      "normalized_title": "300만대무료배포byd신의눈c도심주행보조푼다",
+      "media_id": "18135572938848483",
+      "published_at": "2027-01-03T00:58:37.385742+09:00"
     }
   ]
 }
