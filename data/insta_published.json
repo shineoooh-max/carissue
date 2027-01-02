@@ -44,7 +44,8 @@
     "post_1798688662_2",
     "post_1798688606_1",
     "post_1798775444_2",
-    "post_1798775408_1"
+    "post_1798775408_1",
+    "post_1798860689_2"
   ],
   "bigmatches": [
     "2026-W49:grandeur-gn7-vs-k8-gl3",
@@ -98,7 +99,8 @@
     "https://carissue.koo1000.com/posts/post_1798688662_2.html",
     "https://carissue.koo1000.com/posts/post_1798688606_1.html",
     "https://carissue.koo1000.com/posts/post_1798775444_2.html",
-    "https://carissue.koo1000.com/posts/post_1798775408_1.html"
+    "https://carissue.koo1000.com/posts/post_1798775408_1.html",
+    "https://carissue.koo1000.com/posts/post_1798860689_2.html"
   ],
   "normalized_titles": [
     "미국2042년까지중국산자동차금지법안표결임박",
@@ -145,7 +147,8 @@
     "byd도심자율주행무료선언sw가격파괴시작됐다",
     "협찬없이763만뷰데이터로뽑은2026올해의차",
     "4390만원부터시작하는렉스턴phev쇼핑몰팝업으로만난다",
-    "1회충전으로1468km질주현대차넥쏘기네스세계기록경신"
+    "1회충전으로1468km질주현대차넥쏘기네스세계기록경신",
+    "볼보es90스탠다드서스펜션출시7600만원대플래그십의등장"
   ],
   "records": [
     {
@@ -507,6 +510,14 @@
       "normalized_title": "1회충전으로1468km질주현대차넥쏘기네스세계기록경신",
       "media_id": "18111417704007096",
       "published_at": "2027-01-02T02:04:32.977773+09:00"
+    },
+    {
+      "id": "post_1798860689_2",
+      "url": "https://carissue.koo1000.com/posts/post_1798860689_2.html",
+      "title": "볼보 ES90 스탠다드 서스펜션 출시, 7600만 원대 플래그십의 등장",
+      "normalized_title": "볼보es90스탠다드서스펜션출시7600만원대플래그십의등장",
+      "media_id": "17883180273651128",
+      "published_at": "2027-01-02T13:22:24.349640+09:00"
     }
   ]
 }
